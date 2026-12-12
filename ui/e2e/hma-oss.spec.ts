@@ -2,15 +2,15 @@ import { expect, test } from "./fixtures"
 
 test("shows service status and module details", async ({ page, open }) => {
   await open("/hma-oss")
-  await expect(page.getByText("Working", { exact: true })).toBeVisible()
+  await expect(page.getByText("Working", { exact: true }).first()).toBeVisible()
   await expect(page.getByText("oss-179").first()).toBeVisible()
   await expect(page.getByText("hide_my_applist_mock")).toBeVisible()
 })
 
 test("lists scoped apps first and edits a rule", async ({ page, open }) => {
   await open("/hma-oss/apps")
-  await expect(page.getByText("com.google.android.gms")).toBeVisible()
-  await page.getByRole("button", { name: /Google Play services/ }).click()
+  await expect(page.getByText("com.google.android.gms").first()).toBeVisible()
+  await page.getByRole("button", { name: /com\.google\.android\.gms/ }).click()
   await expect(page.getByText("root-apps").first()).toBeVisible()
   await page.getByRole("button", { name: "Save", exact: true }).click()
   await expect(page.getByText("Saved")).toBeVisible()

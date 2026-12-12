@@ -101,7 +101,7 @@ const mock: MockModule = {
       })),
     }),
     "hma-oss.config": () => config,
-    "hma-oss.scope-set": (_args, _flags, input) => {
+    "hma-oss.scope.set": (_args, _flags, input) => {
       const { package: pkg, patch } = input as {
         package: string
         patch: Partial<HmaAppConfig>
@@ -110,11 +110,11 @@ const mock: MockModule = {
         draft.scope[pkg] = { ...appConfig(), ...draft.scope[pkg], ...patch }
       })
     },
-    "hma-oss.scope-remove": (args) =>
+    "hma-oss.scope.remove": (args) =>
       mutated(null, (draft) => {
         delete draft.scope[args[0] ?? ""]
       }),
-    "hma-oss.template-set": (_args, _flags, input) => {
+    "hma-oss.template.set": (_args, _flags, input) => {
       const { name, is_whitelist, app_list } = input as {
         name: string
         is_whitelist: boolean
@@ -124,7 +124,7 @@ const mock: MockModule = {
         draft.templates[name] = { is_whitelist, app_list }
       })
     },
-    "hma-oss.template-delete": (args) =>
+    "hma-oss.template.delete": (args) =>
       mutated(null, (draft) => {
         const name = args[0] ?? ""
         delete draft.templates[name]
@@ -136,7 +136,7 @@ const mock: MockModule = {
       mutated(input, (draft) => {
         Object.assign(draft, input as Partial<HmaConfig>)
       }),
-    "hma-oss.module-set-enabled": (args) => {
+    "hma-oss.module.set-enabled": (args) => {
       enabled = args[0] !== "false"
       return { module: moduleState(), reboot_required: true }
     },
