@@ -13,9 +13,57 @@ const modules = Object.values(
   import.meta.glob<{ default: MockModule }>("../features/*/mock.ts", { eager: true }),
 ).map((module) => module.default)
 
-const handlers = new Map<string, MockHandler>(
-  modules.flatMap((module) => Object.entries(module.handlers)),
-)
+const now = () => Math.floor(Date.now() / 1000)
+
+const coreHandlers: Record<string, MockHandler> = {
+  "system.files": (_args, flags) => {
+    const path = String(flags.path ?? "/storage/emulated/0/Download")
+    const extension = String(flags.extension ?? "")
+    const params = new URLSearchParams(location.search)
+    if (path === params.get("missing-directory"))
+      throw new MockFailure(
+        "internal_error",
+        `read directory ${path}: No such file or directory (os error 2)`,
+      )
+    const files = params.get("files")?.split(",") ?? [
+      "keybox.xml",
+      "keybox-backup.xml",
+      "TA-keybox_config_20260901.json",
+      "notes.txt",
+    ]
+    return {
+      path,
+      parent: path.split("/").slice(0, -1).join("/") || null,
+      entries: [
+        {
+          name: "Keyboxes",
+          path: `${path}/Keyboxes`,
+          directory: true,
+          size: 0,
+          modified_unix: now(),
+        },
+        ...files
+          .filter((name) => !extension || name.endsWith(`.${extension}`))
+          .map((name) => ({
+            name,
+            path: `${path}/${name}`,
+            directory: false,
+            size: 4096,
+            modified_unix: now() - 86_400,
+          })),
+      ],
+    }
+  },
+  "system.open-url": (args) => {
+    window.open(args[0], "_blank")
+    return { url: args[0] }
+  },
+}
+
+const handlers = new Map<string, MockHandler>([
+  ...Object.entries(coreHandlers),
+  ...modules.flatMap((module) => Object.entries(module.handlers)),
+])
 
 /** Splits the single-quoted words `core/bridge/shell.ts` produces. */
 function words(line: string): string[] {
