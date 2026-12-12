@@ -85,7 +85,9 @@ impl Engine {
             .unwrap_or_else(|| "/".into());
         let module = std::env::var_os("PIF_ENGINE_MODULE")
             .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from("/data/adb/modules/sky-integrity-suite/play-integrity"));
+            .unwrap_or_else(|| {
+                PathBuf::from("/data/adb/modules/sky-integrity-suite/play-integrity")
+            });
         let data = std::env::var_os("PIF_ENGINE_DATA")
             .map(PathBuf::from)
             .unwrap_or_else(|| sysroot.join("data/adb/play-integrity"));
