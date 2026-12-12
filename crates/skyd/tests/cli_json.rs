@@ -111,6 +111,7 @@ fn features_manifest_lists_every_registered_tool() {
             "play-integrity",
             "system",
             "zram",
+            "hma-oss",
         ]
     );
     assert_eq!(payload["data"]["api"], 1);
@@ -318,4 +319,57 @@ fn system_files_lists_matching_files() {
     assert!(names.contains(&"nested"));
     assert!(names.contains(&"keybox.xml"));
     assert!(!names.contains(&"notes.txt"));
+}
+
+#[test]
+fn hma_oss_config_roundtrip_preserves_unknown_fields() {
+    let env = env("hma");
+    install_backend(&env, "hma_oss_zygisk", 179);
+    fs::write(
+        env.sysroot
+            .join("data/adb/modules/hma_oss_zygisk/module.prop"),
+        "id=hma_oss_zygisk\nversion=oss-179\nversionCode=179\n",
+    )
+    .unwrap();
+    let data_dir = env.sysroot.join("data/misc/hide_my_applist_xyz");
+    fs::create_dir_all(&data_dir).unwrap();
+    fs::write(
+        data_dir.join("config.json"),
+        r#"{"configVersion":95,"futureField":true,"templates":{},"scope":{}}"#,
+    )
+    .unwrap();
+    fs::write(data_dir.join("status.json"), r#"{"workMode":1}"#).unwrap();
+
+    let status = run(&env, &["hma-oss", "status", "--json"]);
+    assert_eq!(status["data"]["work_mode"], "ok");
+    assert_eq!(status["data"]["module"]["version"], "oss-179");
+
+    let output = run_json(
+        &env,
+        &["hma-oss", "scope", "set", "--stdin-json"],
+        &serde_json::json!({
+            "package": "com.example.app",
+            "patch": { "use_whitelist": true, "extra_app_list": ["com.hidden.one"] }
+        }),
+    );
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stored: serde_json::Value =
+        serde_json::from_slice(&fs::read(data_dir.join("config.json")).unwrap()).unwrap();
+    assert_eq!(stored["futureField"], true);
+    assert_eq!(stored["scope"]["com.example.app"]["useWhitelist"], true);
+    assert_eq!(
+        stored["scope"]["com.example.app"]["extraAppList"][0],
+        "com.hidden.one"
+    );
+
+    run(
+        &env,
+        &["hma-oss", "scope", "remove", "com.example.app", "--json"],
+    );
+    let restored = run(&env, &["hma-oss", "restore-backup", "--json"]);
+    assert!(restored["data"]["scope"]["com.example.app"].is_object());
 }

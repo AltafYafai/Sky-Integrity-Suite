@@ -13,6 +13,12 @@
 
 - Bundle HMA-OSS from the pinned upstream `oss-179` release archive.
 
+### HMA-OSS management
+
+- Manage the bundled HMA-OSS module from the menu: service status, per-app
+  hiding rules, templates, global settings, runtime logs and module
+  enable/disable, editing the same `config.json` the manager app uses.
+
 ## 0.2.2-Stable - 2026-11-09
 
 ### Lite

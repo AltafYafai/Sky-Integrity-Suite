@@ -24,6 +24,8 @@ static FEATURES: &[&dyn Feature] = &[
     &sky_system::FEATURE,
     #[cfg(feature = "zram")]
     &sky_zram::FEATURE,
+    #[cfg(feature = "hma-oss")]
+    &sky_hma_oss::FEATURE,
 ];
 
 fn cli() -> clap::Command {

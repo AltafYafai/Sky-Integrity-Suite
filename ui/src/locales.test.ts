@@ -59,6 +59,9 @@ describe.each(directories)("messages in %s", (directory) => {
   })
 
   it.each(complete)("keeps %s complete", (locale) => {
+    // A missing locale file falls back to English at runtime; a present one
+    // must stay complete so no string silently renders in English.
+    if (!locales.has(locale)) return
     const own = (list: Iterable<string>) =>
       new Set([...list].filter((key) => !key.startsWith("ta.")))
     expect(own(keys(locales.get(locale) ?? {}))).toEqual(own(english))

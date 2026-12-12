@@ -56,7 +56,7 @@ jobs:
         run: cargo test --workspace
       - name: Every feature builds on its own
         run: |
-          for feature in tricky-store play-integrity zram system; do
+          for feature in tricky-store play-integrity zram system hma-oss; do
             echo "::group::skyd with only ${feature}"
             cargo check --package skyd --no-default-features --features "${feature}"
             echo "::endgroup::"
