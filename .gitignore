@@ -66,3 +66,12 @@ components/play-integrity/android/build/
 
 # CI artifact download staging
 /artifact/
+
+# Embedded TEESimulator, HMA-OSS, and ZygiskNext payloads
+/module/teesimulator/
+/module/hma-oss/
+/module/zygisk-next/
+/module/sepolicy.rule
+/module/licenses/teesimulator/
+/module/licenses/hma-oss/
+/module/licenses/zygisk-next/
