@@ -8,7 +8,7 @@ Canary and Stable releases publish Full and Lite together. Each ZIP has:
 
 The shared `SHA256SUMS` file records hashes for both ZIPs, both inventories and
 all four attestation bundles. Full artifacts are named `sky-integrity-suite-<version>.zip`,
-while Lite artifacts are named `sky-integrity-suite-lite-<version>.zip`.
+while Lite artifacts are named `sky-lite-<version>.zip`.
 The Lite artifact is the manual Lite installation and update asset.
 
 The ZIP is finalized and validated before inventory generation or signing. The signing

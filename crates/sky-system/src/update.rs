@@ -193,7 +193,7 @@ fn newest_canary(html: &str, module_id: &str) -> Option<CanaryBuild> {
             let middle = file
                 .strip_suffix("-canary.zip")?
                 .strip_prefix(prefix.as_str())?;
-            // The Lite edition shares the Full prefix; never offer its ZIP to Full installs.
+            // Never offer a Lite ZIP named `<id>-lite-...` to Full installs.
             if middle.starts_with("lite-") {
                 return None;
             }
@@ -262,7 +262,8 @@ mod tests {
             <a href="https://nightly.link/o/r/workflows/ci/main/sky-integrity-suite-v0.2.0-41-canary.zip">a</a>
             <a href="https://nightly.link/o/r/workflows/ci/main/sky-integrity-suite-v0.2.0-57-canary.zip">b</a>
             <a href="https://nightly.link/o/r/workflows/ci/main/sky-integrity-suite-v0.2.0-99-canary-verified.zip">verified bundle</a>
-            <a href="https://nightly.link/o/r/workflows/ci/main/sky-integrity-suite-lite-v0.2.0-999-canary.zip">lite</a>
+            <a href="https://nightly.link/o/r/workflows/ci/main/sky-lite-v0.2.0-999-canary.zip">lite</a>
+            <a href="https://nightly.link/o/r/workflows/ci/main/sky-integrity-suite-lite-v0.2.0-888-canary.zip">legacy lite</a>
             <a href="https://nightly.link/o/r/workflows/ci/main/skyd.zip">c</a>
             <a href="https://nightly.link/o/r/workflows/ci/main/other-v1-99-canary.zip">d</a>
         "#;

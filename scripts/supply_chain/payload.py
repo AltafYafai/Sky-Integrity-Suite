@@ -5,7 +5,7 @@ import re
 
 FULL_ID = "sky-integrity-suite"
 LITE_ID = "sky-integrity-suite-lite"
-ARTIFACT_PREFIX = {FULL_ID: FULL_ID, LITE_ID: "sky-integrity-suite-lite"}
+ARTIFACT_PREFIX = {FULL_ID: FULL_ID, LITE_ID: "sky-lite"}
 LITE_SOURCES = (
     "LICENSE",
     "action.sh",
