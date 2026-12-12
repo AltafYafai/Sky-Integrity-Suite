@@ -11,6 +11,12 @@ MODPATH=${0%/*}
 
 repair_runtime
 
+if [ -x "$MODPATH/teesimulator/stage.sh" ] &&
+  { [ ! -d /data/adb/modules/teesim ] || [ -f /data/adb/modules/teesim/disable ]; } &&
+  { [ ! -d /data/adb/modules/tricky_store ] || [ -f /data/adb/modules/tricky_store/disable ]; }; then
+  sh "$MODPATH/teesimulator/stage.sh" service >/dev/null 2>&1 &
+fi
+
 if [ "$KSU" != "true" ] && [ "$APATCH" != "true" ]; then
   (
     until [ "$(getprop sys.boot_completed)" = "1" ]; do

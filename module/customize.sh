@@ -40,7 +40,8 @@ fi
 
 if [ ! -d "/data/adb/modules/tricky_store" ] &&
   [ ! -d "/data/adb/modules/oh_my_keymint" ] &&
-  [ ! -d "/data/adb/modules/teesim" ]; then
+  [ ! -d "/data/adb/modules/teesim" ] &&
+  [ ! -f "$MODPATH/teesimulator/stage.sh" ]; then
   ui_print "! No keystore module found (Tricky Store, OhMyKeymint or TEESimulator)."
   ui_print "  The Tricky Store manager stays idle until one is installed."
 fi
@@ -62,14 +63,21 @@ if [ -f "$MODPATH/play-integrity/pif-engine" ]; then
     || abort "! Play Integrity engine setup failed."
 fi
 
+if [ -f "$MODPATH/teesimulator/stage.sh" ]; then
+  mkdir -p /data/adb/teesim
+  if [ ! -f /data/adb/teesim/keybox.xml ] && [ -f /data/adb/tricky_store/keybox.xml ]; then
+    cp /data/adb/tricky_store/keybox.xml /data/adb/teesim/keybox.xml
+  fi
+  if [ ! -f /data/adb/teesim/config.json ] && [ -f "$MODPATH/teesimulator/config.default.json" ]; then
+    cp "$MODPATH/teesimulator/config.default.json" /data/adb/teesim/config.json
+  fi
+  for s in daemon stage.sh supervise.sh arm64-v8a/inject arm64-v8a/teesim-uds; do
+    [ -f "$MODPATH/teesimulator/$s" ] && chmod 0755 "$MODPATH/teesimulator/$s"
+  done
+fi
+
 ui_print " "
 ui_print "! Duck ToolBox is not part of Tricky Store, TEESimulator or OhMyKeymint."
 ui_print "  Do not report its issues to those projects."
-if [ "$MODULE_ID" = "duck-toolbox" ]; then
-  # shellcheck source=device-faker.sh
-  . "$MODPATH/device-faker.sh"
-  setup_device_faker || abort "! Device Faker payload setup failed."
-  ui_print "- Embedded Device Faker prepared; reboot before enabling it in the WebUI."
-fi
 ui_print "- Installation complete."
 ui_print " "

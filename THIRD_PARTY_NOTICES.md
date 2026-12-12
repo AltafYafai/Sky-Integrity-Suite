@@ -63,3 +63,25 @@ Device Faker links `prop-rs` and `prop-rs-android` from KernelSU2/ksu_props at
 `ddb6ee7294467f7f25bad2118e9e24eee104144b`. That revision has no license text or
 package license declaration. The component GPL notices do not replace dependency
 license terms.
+
+
+## TEESimulator
+
+[TEESimulator](https://github.com/JingMatrix/TEESimulator) by JingMatrix is embedded
+under `components/teesimulator` and staged into `module/teesimulator`. Its original
+`LICENSE` and `NOTICE` files are retained in `components/teesimulator` and copied into
+`module/licenses/teesimulator`.
+
+## HMA-OSS
+
+[HMA-OSS](https://github.com/frknkrc44/HMA-OSS) by frknkrc44 is embedded under
+`components/hma-oss` and staged as a companion Zygisk module in `module/hma-oss`. Its
+`LICENSE.md` (GPLv3) and `CREDITS.md` are retained in `components/hma-oss` and copied
+into `module/licenses/hma-oss`.
+
+## ZygiskNext
+
+[ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) (5ec1cff, Dr-TSNG/Nullptr, Aviraxp,
+LSPosed Developers) is fetched from its pinned GitHub release (`components/zygisk-next/release.json`)
+and staged as a companion module in `module/zygisk-next`. Its `README.md` is copied into
+`module/licenses/zygisk-next`.

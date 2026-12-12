@@ -16,8 +16,6 @@ class InstallGuards(unittest.TestCase):
             root = Path(directory)
             shutil.copy2(ROOT / "module/customize.sh", root / "customize.sh")
             shutil.copy2(ROOT / "module/identity.sh", root / "identity.sh")
-            if edition == "duck-toolbox":
-                shutil.copy2(ROOT / "module/device-faker.sh", root / "device-faker.sh")
             (root / "module.prop").write_text(f"id={edition}\n")
             (root / "util_functions.sh").write_text('''
 . "$MODPATH/identity.sh"

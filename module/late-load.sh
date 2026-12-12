@@ -9,3 +9,6 @@ if [ -x "$MODDIR/play-integrity/pif-engine" ]; then
     "$MODDIR/play-integrity/pif-engine" stage early >/dev/null 2>&1 \
     || sh "$MODDIR/prop.sh" --early --fallback
 fi
+if [ -x "$MODDIR/teesimulator/stage.sh" ]; then
+  sh "$MODDIR/teesimulator/stage.sh" late-load >/dev/null 2>&1 &
+fi

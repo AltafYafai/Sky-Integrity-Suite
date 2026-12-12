@@ -10,24 +10,11 @@ DUCKCTL="$MODPATH/bin/duckctl.sh"
 TSPA_DIR="/data/adb/modules/tsupport-advance"
 TSPA_FLAG="/storage/emulated/0/stop-tspa-auto-target"
 
-run_legacy_late() {
-  sh "$MODPATH/prop.sh" || true
-  if [ -x "$MODPATH/play-integrity/pif-engine" ]; then
-    PIF_ENGINE_MODULE="$MODPATH/play-integrity" \
-      "$MODPATH/play-integrity/pif-engine" stage late >/dev/null 2>&1 \
-      || sh "$MODPATH/prop.sh" --fallback || true
-  fi
-}
-
-# One owner runs the global late pass and publishes readiness only after success.
-if [ -x "$MODPATH/device-faker/device-faker-engine" ]; then
-  "$MODPATH/device-faker/device-faker-engine" stage boot >/dev/null 2>&1
-  engine_status=$?
-  # 126/127 mean the process could not start; its boot transaction never acquired ownership.
-  # Ordinary stage failures already close readiness and must not run an unowned second pass.
-  case "$engine_status" in 126|127) run_legacy_late ;; esac
-else
-  run_legacy_late
+sh "$MODPATH/prop.sh" || true
+if [ -x "$MODPATH/play-integrity/pif-engine" ]; then
+  PIF_ENGINE_MODULE="$MODPATH/play-integrity" \
+    "$MODPATH/play-integrity/pif-engine" stage late >/dev/null 2>&1 \
+    || sh "$MODPATH/prop.sh" --fallback || true
 fi
 
 "$DUCKCTL" tricky-store entry apply >/dev/null 2>&1 || true
@@ -38,6 +25,34 @@ if [ -f "$MODPATH/boot-system.sh" ]; then
   # shellcheck source=boot-system.sh
   . "$MODPATH/boot-system.sh"
 fi
+
+install_bundled_module() {
+  zip_path=$1
+  stamp_path=$2
+  module_id=$3
+  [ -f "$zip_path" ] || return 0
+  new_hash=$(sha256sum "$zip_path" 2>/dev/null | awk '{print $1}')
+  old_hash=$(cat "$stamp_path" 2>/dev/null || true)
+  if [ -n "$new_hash" ] && { [ "$new_hash" != "$old_hash" ] || [ ! -d "/data/adb/modules/$module_id" ]; }; then
+    (
+      if command -v ksud >/dev/null 2>&1; then
+        ksud module install "$zip_path" >/dev/null 2>&1
+      elif command -v apd >/dev/null 2>&1; then
+        apd module install "$zip_path" >/dev/null 2>&1
+      elif command -v magisk >/dev/null 2>&1; then
+        magisk --install-module "$zip_path" >/dev/null 2>&1
+      else
+        false
+      fi
+    ) && {
+      mkdir -p /data/adb/duck-toolbox
+      printf '%s\n' "$new_hash" > "$stamp_path"
+    } || true
+  fi
+}
+
+install_bundled_module "$MODPATH/zygisk-next/zygisk-next.zip" "/data/adb/duck-toolbox/zygisk-next.sha256" "zygisksu"
+install_bundled_module "$MODPATH/hma-oss/hma-oss-zygisk.zip" "/data/adb/duck-toolbox/hma-oss.sha256" "hma_oss_zygisk"
 
 # TSupport-Advance rewrites the target list on its own unless this flag exists (as Tricky
 # Addon does). Shared storage appears only after the user unlocks the device.

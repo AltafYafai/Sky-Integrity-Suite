@@ -1,7 +1,7 @@
 id=duck-toolbox
-name=Duck ToolBox
+name=Sky Integrity Suite
 version=0.2.2-Stable
 versionCode=155
-author=Eltavine & KOW & MhmRdd
-description=Android attestation toolbox: Tricky Store / TEESimulator / OhMyKeymint manager (a full Tricky Addon port), RKP workbench and device ID provisioning (Qualcomm / MediaTek TrustKernel), in one WebUI.
-updateJson=https://raw.githubusercontent.com/eltavine/Duck-ToolBox/main/update.json
+author=AltafYafai & Eltavine & KOW & MhmRdd & JingMatrix & frknkrc44 & Dr-TSNG
+description=Android integrity & memory suite: Tricky Store / TEESimulator, Play Integrity, ZRAM & Swap, HMA-OSS, and ZygiskNext in one WebUI.
+updateJson=https://raw.githubusercontent.com/AltafYafai/Sky-Integrity-Suite/main/update.json

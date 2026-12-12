@@ -17,10 +17,34 @@ const KNOWN_BACKENDS: &[(Backend, &str)] = &[
 
 /// All installed backends, so the WebUI can report every one it found.
 pub fn detect_all(sysroot: &Sysroot) -> Vec<BackendDetection> {
-    KNOWN_BACKENDS
+    let mut found: Vec<BackendDetection> = KNOWN_BACKENDS
         .iter()
         .filter_map(|(backend, id)| detect_one(sysroot, *backend, id))
-        .collect()
+        .collect();
+    if !found.iter().any(|item| item.backend == Backend::TeeSimulator)
+        && let Some(embedded) = detect_embedded_teesim(sysroot)
+    {
+        found.push(embedded);
+    }
+    found
+}
+
+fn detect_embedded_teesim(sysroot: &Sysroot) -> Option<BackendDetection> {
+    let module = modules::find(sysroot, "duck-toolbox")?;
+    if !module.dir.join("teesimulator/stage.sh").is_file() {
+        return None;
+    }
+    let active = module.is_active();
+    Some(BackendDetection {
+        backend: Backend::TeeSimulator,
+        identity: Backend::TeeSimulator.identity(),
+        module_id: module.id,
+        module_dir: module.dir,
+        name: "TEESimulator (Embedded)".to_string(),
+        version: module.version,
+        version_code: module.version_code,
+        active,
+    })
 }
 
 /// The backend Duck ToolBox will manage: the first active one, or the first installed one

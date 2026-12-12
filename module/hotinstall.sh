@@ -6,3 +6,6 @@ MODPATH=${0%/*}
 sh "$MODPATH/post-fs-data.sh" >/dev/null 2>&1
 sh "$MODPATH/service.sh" >/dev/null 2>&1
 sh "$MODPATH/boot-completed.sh" >/dev/null 2>&1 &
+if [ -x "$MODPATH/teesimulator/stage.sh" ]; then
+  sh "$MODPATH/teesimulator/stage.sh" hotinstall >/dev/null 2>&1 &
+fi
