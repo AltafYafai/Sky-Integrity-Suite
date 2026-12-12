@@ -78,7 +78,7 @@ def inventory(root, lockfiles=LOCKFILES):
         )
         for number, (name, version) in enumerate(sorted(entries)):
             package_id = f"SPDXRef-Package-{index}-{number}"
-            maven = relative == LOCKFILES[5]
+            maven = relative == LOCKFILES[3]
             packages.append(
                 {
                     "SPDXID": package_id,
