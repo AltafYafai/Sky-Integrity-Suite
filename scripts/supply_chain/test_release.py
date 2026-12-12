@@ -113,7 +113,7 @@ class ReleaseTests(unittest.TestCase):
                 return json.dumps({"assets": self.uploaded()})
             if args[:2] == ("release", "create"):
                 for suffix in (".zip", ".spdx.json", ".provenance.sigstore.json", ".sbom.sigstore.json"):
-                    self.assertEqual(sum(str(a).endswith(suffix) for a in args), 2)
+                    self.assertEqual(sum(str(a).endswith(suffix) for a in args), 1)
                 self.assertIn("--draft", args)
                 notes = Path(args[args.index("--notes-file") + 1]).read_text()
                 self.assertTrue(notes.startswith("Release changes"))
@@ -127,10 +127,10 @@ class ReleaseTests(unittest.TestCase):
         ):
             self.assertEqual(self.publish(), f"https://example.com/{self.archive.name}")
         calls = [call.args for call in run.call_args_list]
-        self.assertTrue(all(args[0] == "attestation" for args in calls[:6]))
-        self.assertEqual(calls[6][:2], ("release", "create"))
+        self.assertTrue(all(args[0] == "attestation" for args in calls[:3]))
+        self.assertEqual(calls[3][:2], ("release", "create"))
         self.assertIn("--draft=false", calls[-1])
-        self.assertEqual(len((self.directory / "SHA256SUMS").read_text().splitlines()), 8)
+        self.assertEqual(len((self.directory / "SHA256SUMS").read_text().splitlines()), 4)
 
     def test_partial_upload_recovers_only_a_draft_for_the_same_commit(self):
         def command(*args):
