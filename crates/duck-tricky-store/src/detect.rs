@@ -31,7 +31,10 @@ pub fn detect_all(sysroot: &Sysroot) -> Vec<BackendDetection> {
 
 fn detect_embedded_teesim(sysroot: &Sysroot) -> Option<BackendDetection> {
     let module = modules::find(sysroot, "duck-toolbox")?;
-    if !module.dir.join("teesimulator/stage.sh").is_file() {
+    if !sysroot
+        .path(format!("{}/teesimulator/stage.sh", module.dir))
+        .is_file()
+    {
         return None;
     }
     let active = module.is_active();
@@ -40,7 +43,7 @@ fn detect_embedded_teesim(sysroot: &Sysroot) -> Option<BackendDetection> {
         identity: Backend::TeeSimulator.identity(),
         module_id: module.id,
         module_dir: module.dir,
-        name: "TEESimulator (Embedded)".to_string(),
+        name: Some("TEESimulator (Embedded)".to_string()),
         version: module.version,
         version_code: module.version_code,
         active,
