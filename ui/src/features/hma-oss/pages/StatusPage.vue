@@ -82,6 +82,11 @@ const restore = useMutation({
   },
 })
 
+function toggleModuleClick() {
+  if (data.value?.module.enabled) confirmEnable.value = true
+  else toggleModule.mutate(true)
+}
+
 const links = [
   { to: "/hma-oss/apps", key: "nav.apps" },
   { to: "/hma-oss/templates", key: "nav.templates" },
@@ -146,7 +151,7 @@ const links = [
             <Button
               variant="outline"
               :disabled="toggleModule.isPending.value"
-              @click="data.module.enabled ? (confirmEnable = true) : toggleModule.mutate(true)"
+              @click="toggleModuleClick"
             >
               {{ data.module.enabled ? t("disableModule") : t("enableModule") }}
             </Button>

@@ -98,6 +98,11 @@ function toggleTemplate(name: string, checked: boolean | "indeterminate") {
   patch.value = { ...patch.value, apply_templates: [...current] }
 }
 
+function removeConfirmed() {
+  emit("remove")
+  open.value = false
+}
+
 function save() {
   emit("save", {
     ...patch.value,
@@ -199,9 +204,6 @@ function save() {
     :description="t('removeRuleConfirm')"
     :confirm-label="t('removeRule')"
     destructive
-    @confirm="
-      emit('remove')
-      open = false
-    "
+    @confirm="removeConfirmed"
   />
 </template>

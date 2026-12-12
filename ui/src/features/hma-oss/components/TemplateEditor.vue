@@ -84,6 +84,11 @@ function toggle(pkg: string, checked: boolean | "indeterminate") {
   selected.value = next
 }
 
+function removeConfirmed() {
+  emit("remove")
+  open.value = false
+}
+
 function save() {
   const name = templateName.value.trim()
   if (!name) return
@@ -183,9 +188,6 @@ function save() {
     :description="t('deleteTemplateConfirm')"
     :confirm-label="t('deleteTemplate')"
     destructive
-    @confirm="
-      emit('remove')
-      open = false
-    "
+    @confirm="removeConfirmed"
   />
 </template>
