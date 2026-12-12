@@ -108,19 +108,19 @@ def archive_files(archive, variant="full"):
         required = {
             "module.prop",
             "bin/duckd",
-            "bin/tini-arm64",
             "webroot/index.html",
             "zygisk/arm64-v8a.so",
             "zygisk/armeabi-v7a.so",
             "play-integrity/pif-engine",
             "play-integrity/classes.dex",
             "play-integrity/build.json",
-            "device-faker/device-faker-engine",
-            "device-faker/build.json",
+            "teesimulator/build.json",
+            "hma-oss/build.json",
+            "zygisk-next/build.json",
         }
         if not required <= names:
             raise ValueError(f"Missing module payloads: {sorted(required - names)}")
-        for relative in ["play-integrity/build.json", "device-faker/build.json"]:
+        for relative in ["play-integrity/build.json"]:
             build = json.loads(zipped.read(relative))
             component_commit = build.get("source_commit")
             if not re.fullmatch(r"[0-9a-f]{40}", component_commit or ""):
@@ -150,7 +150,7 @@ def embedded_components(root, commit, variant="full"):
             "GPL-3.0-only",
         ),
     ])
-    for name in ["play-integrity", "device-faker"]:
+    for name in ["play-integrity"]:
         upstream = json.loads((root / f"components/{name}/UPSTREAM.json").read_text())
         components.append(
             package(
@@ -161,6 +161,11 @@ def embedded_components(root, commit, variant="full"):
                 sourceInfo=f"Adapted source; upstream {upstream['repository']} at {upstream['revision']}",
             )
         )
+    components.extend([
+        package("teesimulator", commit, f"{REPOSITORY}/tree/{commit}/components/teesimulator", "GPL-3.0-or-later"),
+        package("hma-oss", commit, f"{REPOSITORY}/tree/{commit}/components/hma-oss", "GPL-3.0-only"),
+        package("zygisk-next", commit, f"{REPOSITORY}/tree/{commit}/components/zygisk-next", "NOASSERTION"),
+    ])
     spec = importlib.util.spec_from_file_location(
         "pif_build", root / "scripts/build-play-integrity.py"
     )
@@ -176,25 +181,15 @@ def embedded_components(root, commit, variant="full"):
                 sourceInfo="Pinned build input fetched by scripts/build-play-integrity.py; bundled notices govern licensing.",
             )
         )
-    tini = json.loads((root / "components/linux-env/tini.json").read_text())
-    components.append(
-        package(
-            "tini-static-arm64",
-            tini["version"],
-            tini["asset"],
-            tini["license"],
-            checksums=[{"algorithm": "SHA256", "checksumValue": tini["sha256"]}],
-        )
-    )
     return components
 
 
 def assemble(document, root, archive, commit, variant="full"):
     files, metadata = archive_files(archive, variant)
-    if variant == "full" and (metadata.get("id") != FULL_ID or any(
-        metadata[path] != commit
-        for path in ["play-integrity/build.json", "device-faker/build.json"]
-    )):
+    if variant == "full" and (
+        metadata.get("id") != FULL_ID
+        or metadata.get("play-integrity/build.json") != commit
+    ):
         raise ValueError("Archive component source does not match the SBOM checkout")
     checksum = digest(archive)
     document["name"] = archive.name
@@ -245,13 +240,6 @@ def assemble(document, root, archive, commit, variant="full"):
     for item in files:
         relate(document, MODULE_ID, "CONTAINS", item["SPDXID"])
     document.setdefault("files", []).extend(files)
-    if variant == "full":
-        tini = next(item for item in components if item["name"] == "tini-static-arm64")
-        delivered_tini = next(
-            (item for item in files if item["fileName"] == "./module/bin/tini-arm64"), None
-        )
-        if not delivered_tini or tini["checksums"][0] not in delivered_tini["checksums"]:
-            raise ValueError("Delivered Tini does not match its pinned hash")
     return metadata
 
 

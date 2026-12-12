@@ -81,10 +81,7 @@ def read_payload(directory, commit, module_id=FULL_ID):
 
 def read_release(directory, commit):
     full = read_payload(directory / "full", commit, FULL_ID)
-    lite = read_payload(directory / "lite", commit, LITE_ID)
-    if (full["version"], full["version_code"]) != (lite["version"], lite["version_code"]):
-        raise ValueError("Full and Lite versions must match")
-    return {"full": full, "lite": lite}
+    return {"full": full}
 
 
 def verify_bundle(archive, bundle, repository, commit, sbom=None):
@@ -128,21 +125,18 @@ def notes(root, records, repository, commit, channel):
     else:
         body = f"Canary module built from commit {commit}.\n\n"
     body += f"\nCI run: https://github.com/{repository}/actions/runs/{os.environ['GITHUB_RUN_ID']}\n"
-    for component in ["device-faker", "play-integrity"]:
+    for component in ["play-integrity"]:
         body += f"\nGPLv3 {component} corresponding source: https://github.com/{repository}/tree/{commit}/components/{component}\n"
     body += (
-        f"\n- Full (default update): `{records['full']['archive']}`\n"
-        f"- Lite (manual installation and updates): `{records['lite']['archive']}`\n\n"
-        "Lite includes the Tricky Store manager, RKP workbench and device RKP issuer. "
-        "It uses a separate module ID. Uninstall the other edition and reboot before switching.\n\n"
-        "Each installable ZIP has build-provenance and SPDX 2.3 SBOM attestations. "
+        f"\n- Module ZIP: `{records['full']['archive']}`\n\n"
+        "The installable ZIP has build-provenance and SPDX 2.3 SBOM attestations. "
         "The SBOM inventories delivered files and pinned source/build inputs; it is not a measured binary dependency graph.\n\n"
         "Verify the downloaded ZIP with GitHub CLI:\n\n```sh\n"
         f"gh attestation verify '{records['full']['archive']}' --repo {repository} "
         f"--signer-workflow {repository}/.github/workflows/ci.yml "
         f"--source-digest {commit} --source-ref refs/heads/main --deny-self-hosted-runners\n```\n\n"
         "For the SBOM attestation, add `--predicate-type https://spdx.dev/Document/v2.3`. "
-        "Substitute the Lite filename to verify Lite. The matching Sigstore bundles can also be supplied with `--bundle`.\n"
+        "The matching Sigstore bundles can also be supplied with `--bundle`.\n"
     )
     return body
 
@@ -275,17 +269,14 @@ if __name__ == "__main__":
         if (
             not arguments.provenance
             or not arguments.sbom_bundle
-            or not arguments.lite_provenance
-            or not arguments.lite_sbom_bundle
             or not arguments.channel
         ):
-            parser.error("Publishing requires both editions' attestation bundles and a channel")
+            parser.error("Publishing requires provenance and SBOM attestation bundles and a channel")
         asset = publish(
             Path(__file__).resolve().parents[2],
             arguments.directory,
             {
                 "full": (arguments.provenance, arguments.sbom_bundle),
-                "lite": (arguments.lite_provenance, arguments.lite_sbom_bundle),
             },
             arguments.channel,
             os.environ["GITHUB_REPOSITORY"],

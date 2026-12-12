@@ -17,7 +17,7 @@ class ReleaseTests(unittest.TestCase):
         self.root = source(Path(self.temporary.name))
         self.directory = self.root / "dist"
         self.bundles = {}
-        for variant in ("full", "lite"):
+        for variant in ("full",):
             provenance = self.root / f"{variant}-provenance.json"
             sbom_bundle = self.root / f"{variant}-sbom.json"
             provenance.write_text(f"{variant} provenance")
@@ -27,7 +27,7 @@ class ReleaseTests(unittest.TestCase):
 
     def packages(self, version="1.2.3", version_code="123", suffix=None):
         self.records = {}
-        for variant in ("full", "lite"):
+        for variant in ("full",):
             folder = self.directory / variant
             module = archive(folder, version, variant, version_code)
             if suffix:
@@ -104,28 +104,6 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(COMMIT, args)
         self.assertIn("owner/repo/.github/workflows/ci.yml", args)
         self.assertIn("https://spdx.dev/Document/v2.3", args)
-
-    def test_mismatched_editions_fail_before_signing(self):
-        lite = self.directory / "lite"
-        other = archive(lite, "1.2.4", "lite", "124")
-        with patch.object(sbom, "scan", return_value=inventory(self.root)):
-            sbom.generate(self.root, other, "unused", COMMIT, "lite")
-        with patch.object(release, "verify_bundle") as verify:
-            with self.assertRaisesRegex(ValueError, "versions must match"):
-                self.publish()
-            verify.assert_not_called()
-
-    def test_lite_signature_failure_never_creates_a_release(self):
-        def command(*args):
-            self.assertEqual(args[0], "attestation")
-            if Path(args[2]).parent.name == "lite":
-                raise subprocess.CalledProcessError(1, "gh")
-            return self.verified(args[2])
-
-        with patch.object(release, "gh", side_effect=command) as run:
-            with self.assertRaises(subprocess.CalledProcessError):
-                self.publish()
-        self.assertEqual(run.call_count, 4)
 
     def test_all_assets_are_uploaded_as_draft_and_full_zip_is_selected_by_name(self):
         def command(*args):
