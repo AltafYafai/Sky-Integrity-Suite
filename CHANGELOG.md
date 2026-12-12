@@ -25,6 +25,12 @@
   ZygiskNext/HMA-OSS modules, with enable/disable and reinstall from the
   bundled ZIPs.
 
+### Bundled components
+
+- Stage HMA-OSS without its manager app; the bounded ZIP is repacked at
+  build time and HMA-OSS is managed from the WebUI instead. Manager apps
+  installed by earlier builds are left untouched.
+
 ## 0.2.2-Stable - 2026-11-09
 
 ### Lite

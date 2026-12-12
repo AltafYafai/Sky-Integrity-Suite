@@ -315,6 +315,8 @@ jobs:
         run: python3 scripts/test-module-install.py
       - name: Corresponding-source checkout guards
         run: python3 scripts/test-play-integrity-package.py
+      - name: HMA-OSS repack guards
+        run: python3 scripts/test-hma-oss-package.py
       - name: ShellCheck
         uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
         env:

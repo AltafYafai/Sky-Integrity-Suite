@@ -171,7 +171,8 @@ def embedded_components(root, commit, variant="full"):
             "GPL-3.0-only",
             sourceInfo=(
                 f"Staged from pinned upstream release {hma['repo']} at {hma['tag']} "
-                f"({hma['asset']}, sha256 {hma['sha256']})"
+                f"({hma['asset']}, sha256 {hma['sha256']}); manager app removed and "
+                "archive repacked by scripts/build-hma-oss.py"
             ),
         ),
         package("zygisk-next", commit, f"{REPOSITORY}/tree/{commit}/components/zygisk-next", "NOASSERTION"),
