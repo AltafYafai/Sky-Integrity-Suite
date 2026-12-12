@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "title": "Zygisk",
+    "description": "Zygisk 提供方与内置模块状态"
+  },
+  "provider": "Zygisk 提供方",
+  "providerNext": "ZygiskNext",
+  "providerManager": "Root 管理器内置",
+  "manager": "Root 管理器",
+  "managerKind": {
+    "kernel-su": "KernelSU",
+    "apatch": "APatch",
+    "magisk": "Magisk"
+  },
+  "managerVersion": "管理器版本",
+  "zygiskNextActive": "ZygiskNext 已启用",
+  "zygiskModules": "含 Zygisk 组件的模块",
+  "providerHelp": "ZygiskNext 安装并启用时由它提供 Zygisk API；否则模块使用 Root 管理器内置的 Zygisk（如有）。",
+  "installed": "已安装",
+  "enabled": "已启用",
+  "version": "版本",
+  "bundledVersion": "内置版本",
+  "bundlePresent": "内置 ZIP 存在",
+  "updatePending": "更新待生效",
+  "removePending": "删除待生效",
+  "yes": "是",
+  "no": "否",
+  "enable": "启用",
+  "disable": "禁用",
+  "disableConfirm": "禁用此模块？更改在重启后生效。",
+  "install": "安装内置模块",
+  "reinstall": "重新安装内置模块",
+  "installConfirm": "通过 Root 管理器安装内置模块 ZIP？重启后生效。",
+  "rebootRequired": "重启后生效",
+  "saved": "已保存",
+  "retry": "重试"
+}

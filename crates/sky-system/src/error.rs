@@ -12,6 +12,10 @@ pub enum SystemError {
     InvalidPackage(String),
     #[error("download failed: {0}")]
     Download(String),
+    #[error("not a bundled module that Sky Integrity Suite can manage: {0}")]
+    InvalidBundledModule(String),
+    #[error("bundled module ZIP is missing: {0}")]
+    BundleMissing(String),
 }
 
 /// Stable error codes for the WebUI.
@@ -22,6 +26,8 @@ pub fn code_of(error: &anyhow::Error) -> &'static str {
         Some(SystemError::NoUpdate(_)) => "no_update",
         Some(SystemError::InvalidPackage(_)) => "invalid_package",
         Some(SystemError::Download(_)) => "download_failed",
+        Some(SystemError::InvalidBundledModule(_)) => "invalid_bundled_module",
+        Some(SystemError::BundleMissing(_)) => "bundle_missing",
         None => "internal_error",
     }
 }

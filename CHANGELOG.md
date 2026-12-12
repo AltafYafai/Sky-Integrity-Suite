@@ -19,6 +19,12 @@
   hiding rules, templates, global settings, runtime logs and module
   enable/disable, editing the same `config.json` the manager app uses.
 
+### Zygisk status
+
+- Add a Zygisk page reporting the active Zygisk provider and the bundled
+  ZygiskNext/HMA-OSS modules, with enable/disable and reinstall from the
+  bundled ZIPs.
+
 ## 0.2.2-Stable - 2026-11-09
 
 ### Lite

@@ -8,7 +8,7 @@
 - **Play Integrity**: Embedded GPLv3 Play Integrity engine (`components/play-integrity`) with WebUI fingerprint configuration, migration, and diagnostics.
 - **ZRAM & Swap**: ZRAM disk sizing, compression algorithm selection, swappiness/memory tuning, and opt-in boot profiles (`crates/sky-zram`).
 - **HMA-OSS**: Bundled [HMA-OSS](https://github.com/frknkrc44/HMA-OSS) Zygisk module (`components/hma-oss`, staged from the pinned `oss-179` release) for hiding installed app lists and package queries, managed from this WebUI (status, per-app rules, templates, settings, logs) instead of the separate manager app.
-- **ZygiskNext**: Bundled [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) standalone Zygisk implementation (`components/zygisk-next`, pinned to `v1.5.3`).
+- **ZygiskNext**: Bundled [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) standalone Zygisk implementation (`components/zygisk-next`, pinned to `v1.5.3`), with provider and bundled-module status on the Zygisk page.
 
 ## Credits & Authors
 

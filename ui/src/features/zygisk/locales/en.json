@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "title": "Zygisk",
+    "description": "Zygisk provider and bundled module status"
+  },
+  "provider": "Zygisk provider",
+  "providerNext": "ZygiskNext",
+  "providerManager": "Root manager built-in",
+  "manager": "Root manager",
+  "managerKind": {
+    "kernel-su": "KernelSU",
+    "apatch": "APatch",
+    "magisk": "Magisk"
+  },
+  "managerVersion": "Manager version",
+  "zygiskNextActive": "ZygiskNext active",
+  "zygiskModules": "Modules with Zygisk payloads",
+  "providerHelp": "When ZygiskNext is installed and enabled it provides the Zygisk API. Otherwise modules use the root manager's built-in Zygisk, if it has one.",
+  "installed": "Installed",
+  "enabled": "Enabled",
+  "version": "Version",
+  "bundledVersion": "Bundled version",
+  "bundlePresent": "Bundled ZIP present",
+  "updatePending": "Update pending",
+  "removePending": "Removal pending",
+  "yes": "Yes",
+  "no": "No",
+  "enable": "Enable",
+  "disable": "Disable",
+  "disableConfirm": "Disable this module? The change takes effect after reboot.",
+  "install": "Install bundled",
+  "reinstall": "Reinstall bundled",
+  "installConfirm": "Install the bundled module ZIP through the root manager? It takes effect after reboot.",
+  "rebootRequired": "Takes effect after reboot",
+  "saved": "Saved",
+  "retry": "Retry"
+}

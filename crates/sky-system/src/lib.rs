@@ -4,6 +4,7 @@
 //! manager, uninstalling, rebooting and opening links outside the WebView.
 
 mod artifacts;
+mod bundled;
 mod cli;
 mod error;
 mod files;

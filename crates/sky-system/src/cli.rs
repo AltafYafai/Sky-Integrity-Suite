@@ -7,7 +7,7 @@ use sky_core::{
 use sky_platform::{exec, net, root};
 
 use crate::{
-    SystemError, artifacts,
+    SystemError, artifacts, bundled,
     error::code_of,
     files, info,
     update::{self, Channel},
@@ -43,6 +43,16 @@ pub enum Command {
     Log(LogArgs),
     /// Open an http(s) link in the system browser.
     OpenUrl(OpenUrlArgs),
+    /// Bundled third-party modules (ZygiskNext, HMA-OSS) and the Zygisk provider state.
+    Bundled,
+    /// Enable or disable a bundled module by id (takes effect on reboot).
+    BundledSetEnabled {
+        id: String,
+        #[arg(action = clap::ArgAction::Set, value_parser = clap::value_parser!(bool))]
+        enabled: bool,
+    },
+    /// Install or reinstall a bundled module ZIP through the root manager.
+    BundledInstall { id: String },
     /// Mark Sky Integrity Suite for removal on the next boot.
     Uninstall,
     /// Reboot the device.
@@ -106,6 +116,14 @@ pub async fn run(command: Command, ctx: &Context) -> CommandResult {
         Command::OpenUrl(args) => open_url(&args.url)
             .map(|()| json!({ "url": args.url }))
             .into_command("system.open-url", code_of),
+        Command::Bundled => {
+            Ok::<_, anyhow::Error>(bundled::status(ctx)).into_command("system.bundled", code_of)
+        }
+        Command::BundledSetEnabled { id, enabled } => bundled::set_enabled(ctx, &id, enabled)
+            .into_command("system.bundled-set-enabled", code_of),
+        Command::BundledInstall { id } => {
+            bundled::install(ctx, &id).into_command("system.bundled-install", code_of)
+        }
         Command::Uninstall => uninstall(ctx)
             .map(|id| json!({ "module_id": id, "reboot_required": true }))
             .into_command("system.uninstall", code_of),
