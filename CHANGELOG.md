@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Bundled components
+
+- Bundle HMA-OSS from the pinned upstream `oss-179` release archive.
+
 ## 0.2.2-Stable - 2026-11-09
 
 ### Lite

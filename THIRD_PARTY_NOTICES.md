@@ -74,10 +74,10 @@ under `components/teesimulator` and staged into `module/teesimulator`. Its origi
 
 ## HMA-OSS
 
-[HMA-OSS](https://github.com/frknkrc44/HMA-OSS) by frknkrc44 is embedded under
-`components/hma-oss` and staged as a companion Zygisk module in `module/hma-oss`. Its
-`LICENSE.md` (GPLv3) and `CREDITS.md` are retained in `components/hma-oss` and copied
-into `module/licenses/hma-oss`.
+[HMA-OSS](https://github.com/frknkrc44/HMA-OSS) by frknkrc44 is staged as a companion
+Zygisk module in `module/hma-oss` from the pinned upstream release
+(`components/hma-oss/release.json`). Its source is retained under `components/hma-oss`;
+`LICENSE.md` (GPLv3) and `CREDITS.md` are copied into `module/licenses/hma-oss`.
 
 ## ZygiskNext
 

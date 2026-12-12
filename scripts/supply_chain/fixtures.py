@@ -46,6 +46,19 @@ def source(root):
         )
     write(
         root,
+        "components/hma-oss/release.json",
+        json.dumps(
+            {
+                "repo": "example/hma-oss",
+                "tag": "oss-179",
+                "commit": "b" * 40,
+                "asset": "HMA-OSS-ZYGISK-oss-179-release.zip",
+                "sha256": "e" * 64,
+            }
+        ),
+    )
+    write(
+        root,
         "scripts/build-play-integrity.py",
         'DEPENDENCIES = {"json": ("example/json", "' + "c" * 40 + '")}\n',
     )

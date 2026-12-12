@@ -161,9 +161,19 @@ def embedded_components(root, commit, variant="full"):
                 sourceInfo=f"Adapted source; upstream {upstream['repository']} at {upstream['revision']}",
             )
         )
+    hma = json.loads((root / "components/hma-oss/release.json").read_text())
     components.extend([
         package("teesimulator", commit, f"{REPOSITORY}/tree/{commit}/components/teesimulator", "GPL-3.0-or-later"),
-        package("hma-oss", commit, f"{REPOSITORY}/tree/{commit}/components/hma-oss", "GPL-3.0-only"),
+        package(
+            "hma-oss",
+            commit,
+            f"{REPOSITORY}/tree/{commit}/components/hma-oss",
+            "GPL-3.0-only",
+            sourceInfo=(
+                f"Staged from pinned upstream release {hma['repo']} at {hma['tag']} "
+                f"({hma['asset']}, sha256 {hma['sha256']})"
+            ),
+        ),
         package("zygisk-next", commit, f"{REPOSITORY}/tree/{commit}/components/zygisk-next", "NOASSERTION"),
     ])
     spec = importlib.util.spec_from_file_location(
