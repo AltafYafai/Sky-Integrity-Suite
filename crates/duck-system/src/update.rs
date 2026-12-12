@@ -305,6 +305,6 @@ mod tests {
 
     #[test]
     fn repository_slug_comes_from_the_manifest() {
-        assert_eq!(repository_slug(), "eltavine/Duck-ToolBox");
+        assert_eq!(repository_slug(), "AltafYafai/Sky-Integrity-Suite");
     }
 }
