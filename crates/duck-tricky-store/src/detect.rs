@@ -21,10 +21,10 @@ pub fn detect_all(sysroot: &Sysroot) -> Vec<BackendDetection> {
         .iter()
         .filter_map(|(backend, id)| detect_one(sysroot, *backend, id))
         .collect();
-    if !found.iter().any(|item| item.backend == Backend::TeeSimulator)
-        && let Some(embedded) = detect_embedded_teesim(sysroot)
-    {
-        found.push(embedded);
+    if !found.iter().any(|item| item.backend == Backend::TeeSimulator) {
+        if let Some(embedded) = detect_embedded_teesim(sysroot) {
+            found.push(embedded);
+        }
     }
     found
 }

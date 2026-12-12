@@ -69,10 +69,10 @@ val gitVersionName: String get() {
     }
 }
 
-val gitCommitCount = "git rev-list refs/remotes/origin/master --count".execute().toInt()
+val gitCommitCount = "git rev-list HEAD --count".execute().toInt()
 
 // 432 is the count of commits before license changed
-val gitCommitCountAfterOss = gitCommitCount - 432
+val gitCommitCountAfterOss = maxOf(gitCommitCount - 432, 1)
 
 val minSdkVer = 29
 extra["minSdkVer"] = minSdkVer
