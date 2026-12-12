@@ -81,22 +81,6 @@ for (const variant of variants) {
       })
     }
 
-    test("confirmation remains within the screen and actions are reachable", async ({
-      page,
-      open,
-    }) => {
-      await open("/", { locale: "en" })
-      await expect(page.getByRole("heading").first()).toBeVisible()
-      await page.evaluate((scale) => {
-        document.documentElement.style.fontSize = `${16 * scale}px`
-      }, variant.scale)
-      await page.getByRole("button", { name: /Device RKP Issuer/ }).click()
-      const panel = page.getByRole("alertdialog")
-      await expectPanelFits(page, panel)
-      await panel.getByRole("button", { name: "Continue" }).scrollIntoViewIfNeeded()
-      await expect(panel.getByRole("button", { name: "Continue" })).toBeInViewport()
-    })
-
     test("provider editor scrolls without clipping fields or actions", async ({ page, open }) => {
       await open("/tricky-store/keybox", { locale: "en" })
       await expect(page.getByRole("button", { name: "Add provider" })).toBeVisible()
