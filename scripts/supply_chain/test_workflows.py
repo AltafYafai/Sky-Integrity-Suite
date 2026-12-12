@@ -58,14 +58,13 @@ class WorkflowPermissionsTests(unittest.TestCase):
         attest = [
             step for step in steps if step.get("uses", "").startswith("actions/attest@")
         ]
-        self.assertEqual(len(attest), 4)
-        for edition, zip_var, prefix in (("full", "MODULE_PATH", ""), ("lite", "LITE_MODULE_PATH", "lite-")):
-            steps = {step["id"]: step["with"] for step in attest}
-            provenance = steps[prefix + "provenance"]
-            sbom = steps[prefix + "sbom"]
-            zip_path = f"${{{{ env.{zip_var} }}}}"
-            sbom_path = f"dist/{edition}/${{{{ needs.package.outputs.{prefix}sbom-file }}}}"
-            self.assertEqual(provenance["subject-path"].splitlines(), [zip_path, sbom_path])
-            self.assertNotIn("sbom-path", provenance)
-            self.assertEqual(sbom["subject-path"], zip_path)
-            self.assertEqual(sbom["sbom-path"], sbom_path)
+        self.assertEqual(len(attest), 2)
+        steps = {step["id"]: step["with"] for step in attest}
+        provenance = steps["provenance"]
+        sbom = steps["sbom"]
+        zip_path = "${{ env.MODULE_PATH }}"
+        sbom_path = "dist/full/${{ needs.package.outputs.sbom-file }}"
+        self.assertEqual(provenance["subject-path"].splitlines(), [zip_path, sbom_path])
+        self.assertNotIn("sbom-path", provenance)
+        self.assertEqual(sbom["subject-path"], zip_path)
+        self.assertEqual(sbom["sbom-path"], sbom_path)

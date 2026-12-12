@@ -25,12 +25,15 @@ const LOCKFILES: &[&str] = &[
     "yarn.lock",
 ];
 
-/// Build output that may exist in a checkout but is not source.
+/// Build output and vendored upstream components that are not hand-written here.
 const OUTPUT_DIRS: &[&str] = &[
     "module/webroot/",
     "target/",
     "module/play-integrity/",
     "module/zygisk/",
+    "components/teesimulator/",
+    "components/hma-oss/",
+    "components/zygisk-next/",
 ];
 
 pub fn run(repo_root: &Path) -> Result<()> {

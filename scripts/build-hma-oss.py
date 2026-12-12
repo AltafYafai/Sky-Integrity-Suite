@@ -39,6 +39,10 @@ def main():
 
     ensure_submodules()
 
+    local_props = ENGINE / "local.properties"
+    if not local_props.exists():
+        local_props.write_text("officialBuild=false\n")
+
     env = os.environ.copy()
     if args.sdk:
         env["ANDROID_HOME"] = args.sdk
