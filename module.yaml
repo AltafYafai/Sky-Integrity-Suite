@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
 schemaVersion: 1
-id: duck-toolbox
+id: sky-integrity-suite
 name: Sky Integrity Suite
 summary: >-
-  Android integrity and memory suite combining Duck ToolBox (Tricky Store,
-  Play Integrity, ZRAM & Swap), TEESimulator, HMA-OSS, and ZygiskNext.
+  Android integrity and memory suite combining Tricky Store, Play Integrity,
+  ZRAM & Swap, TEESimulator, HMA-OSS, and ZygiskNext.
 description: README.md
 license: MIT
 homepage: https://github.com/AltafYafai/Sky-Integrity-Suite
@@ -33,4 +33,4 @@ compatibility:
   architectures: [arm64-v8a]
 
 release:
-  assetPattern: "duck-toolbox-*.zip"
+  assetPattern: "sky-integrity-suite-[0-9]*.zip"

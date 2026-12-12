@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { duckd } from "@/core/duckd"
+import { skyd } from "@/core/skyd"
 import { previewSchema } from "./api"
 const provenanceSchema = previewSchema.shape.provenance
 
@@ -103,24 +103,24 @@ export type TestRecordInput = {
 }
 const command = (op: string) => ["play-integrity", op]
 export const libraryApi = {
-  profiles: () => duckd(command("profile-list"), { schema: profilesSchema }),
+  profiles: () => skyd(command("profile-list"), { schema: profilesSchema }),
   saveProfile: (name: string, content: string, provenance?: z.infer<typeof provenanceSchema>) =>
-    duckd(command("profile-save"), {
+    skyd(command("profile-save"), {
       input: { name, content, provenance },
       schema: profilesSchema,
     }),
   profilePreview: (id: string) =>
-    duckd(command("profile-preview"), { input: { id }, schema: previewSchema }),
+    skyd(command("profile-preview"), { input: { id }, schema: previewSchema }),
   deleteProfile: (id: string) =>
-    duckd(command("profile-delete"), { input: { id }, schema: profilesSchema }),
-  inspect: () => duckd(command("inspect"), { schema: inspectionSchema }),
-  records: () => duckd(command("record-list"), { schema: recordsSchema }),
+    skyd(command("profile-delete"), { input: { id }, schema: profilesSchema }),
+  inspect: () => skyd(command("inspect"), { schema: inspectionSchema }),
+  records: () => skyd(command("record-list"), { schema: recordsSchema }),
   saveRecord: (input: TestRecordInput) =>
-    duckd(command("record-save"), { input, schema: recordsSchema }),
+    skyd(command("record-save"), { input, schema: recordsSchema }),
   importRecord: (report: unknown, revision: string, installation_source: string) =>
-    duckd(command("record-import"), {
+    skyd(command("record-import"), {
       input: { report, revision, installation_source },
       schema: recordsSchema,
     }),
-  clearRecords: () => duckd(command("record-clear"), { schema: recordsSchema }),
+  clearRecords: () => skyd(command("record-clear"), { schema: recordsSchema }),
 }

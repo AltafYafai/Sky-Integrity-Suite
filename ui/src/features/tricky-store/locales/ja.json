@@ -116,13 +116,13 @@
     "version": "バージョン {version}",
     "help": "翻訳に協力",
     "telegram": "Tricky Addon の Telegram",
-    "guide": "Tricky Store マネージャーは Tricky Addon の翻訳を使用しています。翻訳は [Crowdin](https://crowdin.com/project/TA_utl) で改善できます。*Update translation bundle* を使うと、モジュールを更新しなくても最新の翻訳を取得できます。\n\nそれ以外の文字列は、Duck ToolBox の `locales/*.json` ファイルで翻訳されています。言語を追加または修正するには、[GitHub]({repository}) でプル リクエストを作成してください。"
+    "guide": "Tricky Store マネージャーは Tricky Addon の翻訳を使用しています。翻訳は [Crowdin](https://crowdin.com/project/TA_utl) で改善できます。*Update translation bundle* を使うと、モジュールを更新しなくても最新の翻訳を取得できます。\n\nそれ以外の文字列は、Sky Integrity Suite の `locales/*.json` ファイルで翻訳されています。言語を追加または修正するには、[GitHub]({repository}) でプル リクエストを作成してください。"
   },
   "help": {
     "modes": "モード",
     "modesDescription": "選択したアプリを長押し（または調整ボタンをタップ）すると、そのアプリに証明書生成（`!`）またはリーフハック（`?`）を強制したり、個別のポリシーを設定したりできます。この機能に対応しているのは Tricky Store のみです。",
     "backends": "対応モジュール",
-    "backendsDescription": "Tricky Store（config.ini と旧形式の target.txt）、TEESimulator（config.json）、OhMyKeymint（injector.toml と config.toml）に対応しています。Duck ToolBox は、使用中のモジュール独自の形式で書き込みます。"
+    "backendsDescription": "Tricky Store（config.ini と旧形式の target.txt）、TEESimulator（config.json）、OhMyKeymint（injector.toml と config.toml）に対応しています。Sky Integrity Suite は、使用中のモジュール独自の形式で書き込みます。"
   },
   "errors": {
     "no_backend": "キーストア モジュールがインストールされていません",

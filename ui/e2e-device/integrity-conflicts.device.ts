@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures"
 
-const CLI = "/data/adb/modules/duck-toolbox/bin/duckctl.sh"
+const CLI = "/data/adb/modules/sky-integrity-suite/bin/skyctl.sh"
 
 test("@oh_my_keymint saves prop settings through the native WebUI bridge", async ({
   page,

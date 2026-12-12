@@ -151,14 +151,14 @@ def archive(root, version="1.2.3", variant="full", version_code="123"):
         if variant == "lite":
             files = {
                 "webroot/build.json": json.dumps(LITE_WEBUI),
-                "bin/duckd": b"\x7fELF\x02\x01" + bytes(12) + b"\xb7\x00Duck ToolBox Lite backend.",
+                "bin/skyd": b"\x7fELF\x02\x01" + bytes(12) + b"\xb7\x00Sky Integrity Suite Lite backend.",
             }
             for name in LITE_REQUIRED - {"module.prop"} | {"webroot/assets/app.js"}:
                 output.writestr(name, files.get(name, b"fixture payload"))
             return path
         output.writestr("play-integrity/build.json", json.dumps({"source_commit": COMMIT}))
         for name in [
-            "bin/duckd",
+            "bin/skyd",
             "webroot/index.html",
             "zygisk/arm64-v8a.so",
             "zygisk/armeabi-v7a.so",

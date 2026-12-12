@@ -138,7 +138,7 @@ pub async fn catalog(engine: &Engine) -> Result<Value> {
     let reference = network::body(
         client
             .get(format!("{SOURCE}/commits/main.atom"))
-            .header("User-Agent", "Duck-ToolBox")
+            .header("User-Agent", "Sky-Integrity-Suite")
             .send()
             .await?,
         256 * 1024,

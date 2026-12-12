@@ -10,7 +10,7 @@ export function shellQuote(value: string): string {
 export function heredoc(command: string, input: string): string {
   let marker = ""
   do {
-    marker = `DUCK_EOF_${Math.random().toString(36).slice(2, 10).toUpperCase()}`
+    marker = `SKY_EOF_${Math.random().toString(36).slice(2, 10).toUpperCase()}`
   } while (input.includes(marker))
   return `${command} <<'${marker}'\n${input}\n${marker}`
 }

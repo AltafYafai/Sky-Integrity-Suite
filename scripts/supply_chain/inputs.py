@@ -158,7 +158,7 @@ def scan(root, stage, syft, commit, lockfiles=LOCKFILES):
             "scan",
             f"dir:{stage}",
             "--source-name",
-            "duck-toolbox-build-inputs",
+            "sky-integrity-suite-build-inputs",
             "--source-version",
             commit,
             "--quiet",

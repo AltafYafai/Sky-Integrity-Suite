@@ -9,7 +9,7 @@ export MODULE_HOT_INSTALL_REQUEST="true"
 export MODULE_HOT_RUN_SCRIPT="hotinstall.sh"
 
 ui_print " "
-ui_print "- Duck ToolBox installer"
+ui_print "- Sky Integrity Suite installer"
 
 # KernelSU sets MAGISK_VER_CODE too (always 25200), so check it last.
 if [ "$KSU" = "true" ]; then
@@ -77,7 +77,7 @@ if [ -f "$MODPATH/teesimulator/stage.sh" ]; then
 fi
 
 ui_print " "
-ui_print "! Duck ToolBox is not part of Tricky Store, TEESimulator or OhMyKeymint."
+ui_print "! Sky Integrity Suite is not part of Tricky Store, TEESimulator or OhMyKeymint."
 ui_print "  Do not report its issues to those projects."
 ui_print "- Installation complete."
 ui_print " "

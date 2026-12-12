@@ -34,7 +34,7 @@ export function createKernelSuBridge(): RootBridge {
       if (typeof spawn !== "function") return exec(command)
       return new Promise((resolve, reject) => {
         const scope = globalThis as unknown as Record<string, unknown>
-        const callback = `duck_command_${crypto.randomUUID().replaceAll("-", "")}`
+        const callback = `sky_command_${crypto.randomUUID().replaceAll("-", "")}`
         const stdout: string[] = []
         const stderr: string[] = []
         let cleanupTimer: ReturnType<typeof setTimeout> | undefined

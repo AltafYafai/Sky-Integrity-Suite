@@ -3,9 +3,9 @@
 #include <algorithm>
 #include <sys/system_properties.h>
 
-#ifdef DUCK_HAS_DEVICE_FAKER
+#ifdef SKY_HAS_DEVICE_FAKER
 struct Property { const char *name; const char *value; };
-extern "C" bool duck_faker_patch_existing(const Property *entries, size_t count);
+extern "C" bool sky_faker_patch_existing(const Property *entries, size_t count);
 #endif
 
 namespace pif {
@@ -17,7 +17,7 @@ static bool matchesDirect(const char *name, const std::string &value) {
 }
 
 bool PrivateProperties::prepare(const Settings &settings) {
-#ifdef DUCK_HAS_DEVICE_FAKER
+#ifdef SKY_HAS_DEVICE_FAKER
     std::vector<Property> pending;
     struct Scan {
         const Settings &settings;
@@ -57,7 +57,7 @@ bool PrivateProperties::prepare(const Settings &settings) {
         for (const auto &rule : settings.privateDefaults) scan.find(rule.first);
     }
     if (result == 0 && !expected.empty() && expected.size() <= 1024) {
-        if (pending.empty() || duck_faker_patch_existing(pending.data(), pending.size())) return true;
+        if (pending.empty() || sky_faker_patch_existing(pending.data(), pending.size())) return true;
     }
     expected.clear();
 #else

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Duck ToolBox",
+    "name": "Sky Integrity Suite",
     "tagline": "Інструменти безпеки для KernelSU, APatch і Magisk"
   },
   "nav": {
@@ -41,7 +41,7 @@
     "missing": "Відсутнє в цій збірці",
     "outdated": "Оновіть модуль",
     "checking": "Перевірка…",
-    "noHost": "Відкрийте Duck ToolBox через KernelSU, APatch або застосунок WebUI, щоб користуватися інструментами.",
+    "noHost": "Відкрийте Sky Integrity Suite через KernelSU, APatch або застосунок WebUI, щоб користуватися інструментами.",
     "confirmTitle": "Перш ніж продовжити"
   },
   "settings": {

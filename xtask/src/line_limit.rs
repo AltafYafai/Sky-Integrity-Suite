@@ -123,7 +123,7 @@ mod tests {
     #[test]
     fn counts_every_kind_of_source() {
         for path in [
-            "crates/duck-core/src/lib.rs",
+            "crates/sky-core/src/lib.rs",
             "ui/src/App.vue",
             "ui/scripts/import-tricky-addon-locales.mjs",
             "ui/index.html",
@@ -150,7 +150,7 @@ mod tests {
         assert!(!is_source("README.md", ""));
         assert!(!is_source("ui/src/features/rkp/locales/en.json", ""));
         assert!(!is_source(
-            "crates/duck-tricky-store/assets/aosp-keybox.xml",
+            "crates/sky-tricky-store/assets/aosp-keybox.xml",
             ""
         ));
     }
@@ -161,6 +161,6 @@ mod tests {
         assert!(is_exempt("Cargo.lock"));
         assert!(is_exempt("module/webroot/assets/index.js"));
         assert!(!is_exempt("ui/src/components/ui/button/index.ts"));
-        assert!(!is_exempt("crates/duck-tricky-store/src/assets.rs"));
+        assert!(!is_exempt("crates/sky-tricky-store/src/assets.rs"));
     }
 }

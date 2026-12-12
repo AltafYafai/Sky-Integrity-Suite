@@ -4,7 +4,7 @@ import { createPinia } from "pinia"
 import type { App } from "vue"
 
 import { bridge } from "@/core/bridge"
-import { duckd } from "@/core/duckd"
+import { skyd } from "@/core/skyd"
 import { registerFeatures } from "@/core/features"
 import { applyLocale, i18n, resolvedLocale } from "@/core/i18n"
 import { notifyError } from "@/core/notify"
@@ -19,7 +19,7 @@ export async function installApp(app: App): Promise<void> {
 
   // After any change, refresh the status line KernelSU shows for this module.
   const describe = useDebounceFn(() => {
-    if (bridge().available) void duckd(["describe"]).catch(() => undefined)
+    if (bridge().available) void skyd(["describe"]).catch(() => undefined)
   }, 1500)
 
   const queryClient = createQueryClient({

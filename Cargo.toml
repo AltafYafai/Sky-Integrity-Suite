@@ -12,12 +12,12 @@ repository = "https://github.com/AltafYafai/Sky-Integrity-Suite"
 publish = false
 
 [workspace.dependencies]
-duck-core = { path = "crates/duck-core" }
-duck-platform = { path = "crates/duck-platform" }
-duck-system = { path = "crates/duck-system" }
-duck-zram = { path = "crates/duck-zram" }
-duck-play-integrity = { path = "crates/duck-play-integrity" }
-duck-tricky-store = { path = "crates/duck-tricky-store" }
+sky-core = { path = "crates/sky-core" }
+sky-platform = { path = "crates/sky-platform" }
+sky-system = { path = "crates/sky-system" }
+sky-zram = { path = "crates/sky-zram" }
+sky-play-integrity = { path = "crates/sky-play-integrity" }
+sky-tricky-store = { path = "crates/sky-tricky-store" }
 
 aes = "0.9.3"
 aes-gcm = "0.11.1"

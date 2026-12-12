@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { duckd } from "@/core/duckd"
+import { skyd } from "@/core/skyd"
 
 export const optionsSchema = z.object({
   enabled: z.boolean(),
@@ -98,16 +98,16 @@ const powerSchema = z.object({
   issues: z.array(z.object({ step: z.string(), message: z.string() })),
 })
 export const integrityApi = {
-  power: () => duckd(command("power"), { schema: powerSchema }),
+  power: () => skyd(command("power"), { schema: powerSchema }),
   disable: () =>
-    duckd(command("disable"), {
+    skyd(command("disable"), {
       schema: powerSchema.extend({
         reboot_required: z.boolean(),
         process_restart_required: z.boolean(),
       }),
     }),
   transactionStatus: () =>
-    duckd(["integrity-transaction", "status"], {
+    skyd(["integrity-transaction", "status"], {
       schema: z.object({ pending: z.boolean(), journal_path: z.string(), journal: z.unknown() }),
     }),
   applyTransaction: (
@@ -119,7 +119,7 @@ export const integrityApi = {
       partitions?: Record<string, string> | null
     },
   ) =>
-    duckd(["integrity-transaction", "apply"], {
+    skyd(["integrity-transaction", "apply"], {
       input: {
         engine: { content: preview.json, format: "json", revision: preview.revision },
         patch,
@@ -127,42 +127,42 @@ export const integrityApi = {
       schema: appliedSchema,
     }),
   recoverTransaction: () =>
-    duckd(["integrity-transaction", "recover"], {
+    skyd(["integrity-transaction", "recover"], {
       input: { confirmed: true },
       schema: z.object({ restored: z.literal(true), restart_required: z.boolean() }),
     }),
-  status: () => duckd(command("status"), { schema: statusSchema }),
-  config: () => duckd(command("config"), { schema: configSchema }),
+  status: () => skyd(command("status"), { schema: statusSchema }),
+  config: () => skyd(command("config"), { schema: configSchema }),
   preview: (content: string, format = "auto", migrate = false) =>
-    duckd(command("preview"), {
+    skyd(command("preview"), {
       input: { content, format, migrate, advanced: true },
       schema: previewSchema,
     }),
   importPreview: (source: string) =>
-    duckd(command("import-preview"), { input: { source }, schema: previewSchema }),
+    skyd(command("import-preview"), { input: { source }, schema: previewSchema }),
   apply: (preview: Preview) =>
-    duckd(command("apply"), {
+    skyd(command("apply"), {
       input: { content: preview.json, format: "json", revision: preview.revision },
       schema: z.object({ config: configSchema, backup: z.string(), restart_required: z.boolean() }),
     }),
   restore: (backup: string) =>
-    duckd(command("restore"), {
+    skyd(command("restore"), {
       input: { backup },
       schema: z.object({ config: configSchema, restart_required: z.boolean() }),
     }),
   options: (
     options: Partial<Options> & { app_replace_list?: string; expected_stop_revision?: string },
   ) =>
-    duckd(command("options"), {
+    skyd(command("options"), {
       input: options,
       schema: z.object({ options: optionsSchema, reboot_required: z.boolean() }),
     }),
   taskStart: (strong: boolean, match_device: boolean) =>
-    duckd(command("task-start"), { input: { strong, match_device }, schema: taskSchema }),
-  taskStatus: (id: string) => duckd(command("task-status"), { input: { id }, schema: taskSchema }),
-  taskCancel: (id: string) => duckd(command("task-cancel"), { input: { id }, schema: taskSchema }),
+    skyd(command("task-start"), { input: { strong, match_device }, schema: taskSchema }),
+  taskStatus: (id: string) => skyd(command("task-status"), { input: { id }, schema: taskSchema }),
+  taskCancel: (id: string) => skyd(command("task-cancel"), { input: { id }, schema: taskSchema }),
   restart: () =>
-    duckd(command("restart"), {
+    skyd(command("restart"), {
       schema: z.object({
         processes: z.array(
           z.object({ process: z.string(), exit_code: z.number().nullable(), output: z.string() }),
@@ -171,7 +171,7 @@ export const integrityApi = {
       }),
     }),
   diagnose: () =>
-    duckd(command("diagnose"), {
+    skyd(command("diagnose"), {
       schema: z.object({ log: z.string(), verdict_verified: z.literal(false) }),
     }),
 }

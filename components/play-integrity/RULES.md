@@ -167,7 +167,7 @@ WebUI 的真实后端契约与浏览器流程覆盖预览、字段编辑、导�
 验收环境为 Android API 36 arm64、内核 6.6.66、KernelSU 3.3.0 late-load，以及上述 OMK 构建制品。
 覆盖实时属性读回、hash／策略同步、独立策略保留、补丁事务、旧页面拒绝覆盖、非法输入无副作用及独立停用；
 检查 OMK 进程仍存在且无配置解析错误，退出时恢复所改配置文件。脚本只接受 emulator serial；已应用实时属性需重启清除。
-`DUCK_KSU_TOKEN=... pnpm --dir ui test:device --grep 'native WebUI bridge'` 使用已配置调试和 token 的 KernelSU Manager，
+`SKY_KSU_TOKEN=... pnpm --dir ui test:device --grep 'native WebUI bridge'` 使用已配置调试和 token 的 KernelSU Manager，
 验证真实 WebUI 的 hash 输入、保存、实时属性与 OMK 策略读回、清空及重启提示；测试结束恢复所改设置。
 
 这些检查不验证 Google 服务端判定。AVD 不证明物理设备上的 Zygisk 注入、完整属性 hook 覆盖、OEM 指纹／显示行为、

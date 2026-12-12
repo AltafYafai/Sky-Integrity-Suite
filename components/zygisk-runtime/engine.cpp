@@ -2,7 +2,7 @@
 #include "runtime.hpp"
 #include <unistd.h>
 
-namespace duck {
+namespace sky {
 void Engine::initialize(Table *platform, JNIEnv *env, Entry entry, unsigned char identity) {
     host = platform;
     id = identity;

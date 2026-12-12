@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package dev.duck.toolbox.language;
+package dev.skyintegrity.language;
 
 import android.content.res.Configuration;
 import android.os.LocaleList;

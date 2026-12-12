@@ -3,7 +3,7 @@
 #include "zygisk.hpp"
 #include <array>
 
-namespace duck {
+namespace sky {
 using Table = zygisk::internal::api_table;
 using Abi = zygisk::internal::module_abi;
 using Entry = void (*)(Table *, JNIEnv *);

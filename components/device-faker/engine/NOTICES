@@ -14,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with device_faker. If not, see <https://www.gnu.org/licenses/>.
 
-Modified 2026-10-30 for Duck ToolBox: embedded engine and management process;
+Modified 2026-10-30 for Sky Integrity Suite: embedded engine and management process;
 combined Zygisk callback routing; ordered boot/property initialization; bounded
 platform commands; process identity and foreground checks; conditional property
 restoration, density recovery and global-session ownership; JNI field compatibility

@@ -16,7 +16,7 @@ for (const feature of ["play-integrity"]) {
     await expect(link).toHaveAttribute(
       "href",
       new RegExp(
-        `^https://github\\.com/eltavine/Duck-ToolBox/tree/(main|[a-f0-9]{40})/components/${feature}$`,
+        `^https://github\\.com/AltafYafai/Sky-Integrity-Suite/tree/(main|[a-f0-9]{40})/components/${feature}$`,
       ),
     )
     expect(await link.getAttribute("download")).toBeNull()

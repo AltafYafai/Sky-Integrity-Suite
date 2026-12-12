@@ -7,8 +7,9 @@ Canary and Stable releases publish Full and Lite together. Each ZIP has:
 - `<module>.sbom.sigstore.json`: GitHub SBOM attestation whose subject is the same ZIP.
 
 The shared `SHA256SUMS` file records hashes for both ZIPs, both inventories and
-all four attestation bundles. `duck-toolbox-*.zip` remains the Full update asset.
-`duck-lite-*.zip` is the manual Lite installation and update asset.
+all four attestation bundles. Full artifacts are named `sky-integrity-suite-<version>.zip`,
+while Lite artifacts are named `sky-integrity-suite-lite-<version>.zip`.
+The Lite artifact is the manual Lite installation and update asset.
 
 The ZIP is finalized and validated before inventory generation or signing. The signing
 steps do not rewrite it. The SBOM is a separate attachment, so it does not need to
@@ -22,8 +23,8 @@ source commit from the release notes:
 
 ```sh
 gh attestation verify MODULE.zip \
-  --repo eltavine/Duck-ToolBox \
-  --signer-workflow eltavine/Duck-ToolBox/.github/workflows/ci.yml \
+  --repo AltafYafai/Sky-Integrity-Suite \
+  --signer-workflow AltafYafai/Sky-Integrity-Suite/.github/workflows/ci.yml \
   --source-digest SOURCE_COMMIT \
   --source-ref refs/heads/main \
   --deny-self-hosted-runners
@@ -80,7 +81,7 @@ permissions. Only main push/manual runs enter the publishing job, which has
 caller grants the same scopes. The publishing job uses the existing Telegram
 environment. No signing key or additional personal access token is required.
 
-The legacy artifact named `duck-toolbox-<version>-<count>-canary` remains a directory
+The legacy artifact named `sky-integrity-suite-<version>-<count>-canary` remains a directory
 archive for the existing nightly.link updater. It is repackaged by Actions and is
 not the attested ZIP. The companion `*-verified` Actions artifact contains the exact
 installation ZIP and SBOM for each edition. Extract the desired ZIP before installing

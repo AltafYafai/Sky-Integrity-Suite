@@ -116,13 +116,13 @@
     "version": "الحزمة {version}",
     "help": "المساعدة في الترجمة",
     "telegram": "Tricky Addon على Telegram",
-    "guide": "يستخدم مدير Tricky Store ترجمات Tricky Addon. يمكنك تحسينها على [Crowdin](https://crowdin.com/project/TA_utl)؛ ويجلب الزر *تحديث حزمة ملفات الترجمة* أحدث الترجمات إلى هنا دون الحاجة إلى تحديث الوحدة.\n\nأما بقية النصوص فتُترجم في ملفات `locales/*.json` الخاصة بـ Duck ToolBox. افتح طلب سحب على [GitHub]({repository}) لإضافة لغة أو تصحيحها."
+    "guide": "يستخدم مدير Tricky Store ترجمات Tricky Addon. يمكنك تحسينها على [Crowdin](https://crowdin.com/project/TA_utl)؛ ويجلب الزر *تحديث حزمة ملفات الترجمة* أحدث الترجمات إلى هنا دون الحاجة إلى تحديث الوحدة.\n\nأما بقية النصوص فتُترجم في ملفات `locales/*.json` الخاصة بـ Sky Integrity Suite. افتح طلب سحب على [GitHub]({repository}) لإضافة لغة أو تصحيحها."
   },
   "help": {
     "modes": "الأوضاع",
     "modesDescription": "انقر مع الاستمرار على تطبيق تم تحديده (أو انقر على زر الضبط الخاص به) لفرض وضع «إنشاء شهادة» (`!`) أو «حيلة الورق» (`?`) عليه، أو لتعيين سياسة خاصة به. لا يدعم ذلك إلا Tricky Store.",
     "backends": "الوحدات المدعومة",
-    "backendsDescription": "Tricky Store (config.ini وملف target.txt القديم)، وTEESimulator (config.json)، وOhMyKeymint (injector.toml وconfig.toml). يكتب Duck ToolBox الإعدادات بالتنسيق الخاص بالوحدة النشطة."
+    "backendsDescription": "Tricky Store (config.ini وملف target.txt القديم)، وTEESimulator (config.json)، وOhMyKeymint (injector.toml وconfig.toml). يكتب Sky Integrity Suite الإعدادات بالتنسيق الخاص بالوحدة النشطة."
   },
   "errors": {
     "no_backend": "لا توجد وحدة مخزن مفاتيح مثبّتة",

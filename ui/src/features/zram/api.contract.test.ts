@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest"
-import { duckd, featureManifest } from "@/core/duckd"
+import { skyd, featureManifest } from "@/core/skyd"
 import type { Host } from "@/core/testing/host"
-import { CONTRACT, hasDuckd, installHost } from "@/core/testing/host"
+import { CONTRACT, hasSkyd, installHost } from "@/core/testing/host"
 import { zramApi } from "./api"
 let host: Host | undefined
 afterEach(() => {
@@ -25,7 +25,7 @@ const deviceFiles = {
   "/sys/block/zram0/holders/.keep": "",
 }
 
-describe.skipIf(!hasDuckd)("ZRAM API against real duckd", CONTRACT, () => {
+describe.skipIf(!hasSkyd)("ZRAM API against real skyd", CONTRACT, () => {
   it("reads native statistics and safely exposes an unidentifiable device", async () => {
     host = installHost({ files: deviceFiles })
     const status = await zramApi.status()
@@ -116,7 +116,7 @@ describe.skipIf(!hasDuckd)("ZRAM API against real duckd", CONTRACT, () => {
   it("retains explicit confirmation and rejects malformed input before worker startup", async () => {
     host = installHost()
     await expect(
-      duckd(["zram", "apply"], {
+      skyd(["zram", "apply"], {
         input: {
           device: "zram0",
           revision: "a".repeat(64),
@@ -127,12 +127,12 @@ describe.skipIf(!hasDuckd)("ZRAM API against real duckd", CONTRACT, () => {
       }),
     ).rejects.toMatchObject({ code: "confirmation_required" })
     await expect(
-      duckd(["zram", "apply"], {
+      skyd(["zram", "apply"], {
         input: { device: "zram0", action: "restore", confirmed: true, revision: "a".repeat(64) },
       }),
     ).rejects.toMatchObject({ code: "invalid_input" })
     await expect(
-      duckd(["zram", "restore"], {
+      skyd(["zram", "restore"], {
         input: {
           device: "zram0",
           action: "restore",

@@ -1,13 +1,13 @@
 # Process-local language spoofing
 
 The Miscellaneous tool configures one language per `(Android user ID, package name)`.
-Rules live in `/data/adb/duck-toolbox/var/misc/language/rules.json`; an independent
+Rules live in `/data/adb/sky-integrity-suite/var/misc/language/rules.json`; an independent
 activation record controls whether new processes receive them. Saving does not enable
 injection. Disabling preserves the rules, works with malformed rule JSON, and changes
 the revision even if already disabled so stale enable requests cannot undo a stop.
 Already running processes must be fully closed and reopened after any change.
 
-The CLI exposes `duckd misc language status`, `save --stdin-json`,
+The CLI exposes `skyd misc language status`, `save --stdin-json`,
 `enable --stdin-json` and `disable`. Save input is
 `{"revision":"<status revision>","config":{"rules":[{"package_name":"com.example.app","user_id":0,"locale":"en-US"}]}}`.
 Enable input is `{"revision":"<latest status revision>"}`. The revision includes
@@ -61,7 +61,7 @@ resource locales, LocaleManager (API 33+) and native locale property reads. Recr
 the Activity, rotate the device, change the device language and restart a remote
 process to check configuration updates. Repeat in a secondary Android user, then
 disable and restart to verify restoration. An unselected app and system_server must
-continue to see the original language. Inspect the `DuckLanguage` log for rejected
+continue to see the original language. Inspect the `SkyLanguage` log for rejected
 hooks. Device validation is required before claiming support for a specific ROM.
 
 The Android framework language API is documented at

@@ -47,7 +47,7 @@ public:
     void postAppSpecialize(const zygisk::AppSpecializeArgs *) override {
         if(!ready) return;
         const bool injectJava=settings.injectJava();
-        if(settings.spoofProps || injectJava) duck::keep_pthread_keys();
+        if(settings.spoofProps || injectJava) sky::keep_pthread_keys();
         const auto requested=privateProperties.size();
         const bool propertyHook=settings.spoofProps && !requested && !settings.properties.empty() && hooks.install(settings);
         if(injectJava) java.initialize(env,std::move(dex),settings);
@@ -70,7 +70,7 @@ private:
     pif::PrivateProperties privateProperties;
     pif::JavaInjection java;
 };
-extern "C" void duck_pif_module_entry(zygisk::internal::api_table *table, JNIEnv *env) {
+extern "C" void sky_pif_module_entry(zygisk::internal::api_table *table, JNIEnv *env) {
     zygisk::internal::entry_impl<PlayIntegrityFix>(table, env);
 }
-extern "C" void duck_pif_companion(int fd) { pif::companion(fd); }
+extern "C" void sky_pif_companion(int fd) { pif::companion(fd); }

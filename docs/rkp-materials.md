@@ -22,13 +22,13 @@ an optional input to the separate offline `rkp verify` / identity matching tools
    Only a complete verified result is exported. Installation is a separate operation.
 
 ```sh
-duckd rkp import validate --bundle /private/material.json
-duckd rkp import diagnose --bundle /private/material.json
-duckd rkp import issue --bundle /private/material.json
+skyd rkp import validate --bundle /private/material.json
+skyd rkp import diagnose --bundle /private/material.json
+skyd rkp import issue --bundle /private/material.json
 
 # raw CBOR chain with an independent signing description and configuration
-duckd rkp import validate --chain /private/chain.cbor --signing /private/signing.json
-duckd rkp import issue --chain /private/chain.cbor --signing /private/signing.json --config /private/config.json
+skyd rkp import validate --chain /private/chain.cbor --signing /private/signing.json
+skyd rkp import issue --chain /private/chain.cbor --signing /private/signing.json --config /private/config.json
 ```
 
 `diagnose` makes no network requests and writes `diagnostic-only.cbor`. Its ephemeral
@@ -144,7 +144,7 @@ Successful signing responses must report a valid KeyMint signature and the suppo
 AuthenticatedRequest/CSR versions. Imported signing requests contain exactly one key;
 experimental profile requests contain between one and sixteen keys.
 
-Regression vectors in `crates/duck-rkp/src/request/fixtures/upstream-fingerprint.json`
+Regression vectors in `crates/sky-rkp/src/request/fixtures/upstream-fingerprint.json`
 contain Ed25519 and P-256 CSRs produced by that upstream revision. The inputs use
 canonical DeviceInfo map ordering, a synthetic `21`-repeated 32-byte signing seed,
 a `22`-repeated 32-byte challenge and an `ab`-repeated 32-byte VBMeta digest. The
@@ -170,7 +170,7 @@ issuance readiness; this preflight makes no network requests and saves no key ma
 | `ed25519-seed` | 32-byte Ed25519 signing seed | absent or `direct` | Ed25519 |
 | `p256-scalar` | valid 32-byte big-endian private scalar | absent or `none` | ES256 |
 | `p384-scalar` | valid 48-byte big-endian private scalar | absent or `none` | ES384 |
-| `p256-seed` | 32-byte legacy workbench seed | `duck-rkp-legacy-mod-n-minus-1-plus-1` | ES256 |
+| `p256-seed` | 32-byte legacy workbench seed | `sky-rkp-legacy-mod-n-minus-1-plus-1` | ES256 |
 | `cdi-attest` | 32-byte CDI_Attest | `open-dice-hkdf-sha512-ed25519` | Ed25519 |
 | `auto` | one candidate byte string | absent or `auto` | unique supported match only |
 

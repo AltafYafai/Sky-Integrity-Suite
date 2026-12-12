@@ -6,7 +6,7 @@
 #include <cctype>
 #include <set>
 
-namespace duck::language {
+namespace sky::language {
 static bool package_name(std::string_view name) {
     if (name.empty() || name.size() > 255 || name.find('.') == name.npos) return false;
     bool first = true;

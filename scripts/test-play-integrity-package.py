@@ -105,7 +105,7 @@ class DistributionIntegrityTest(unittest.TestCase):
             module = root / "module"
             notices = module / "licenses/play-integrity/SOURCE.txt"
             notices.parent.mkdir(parents=True)
-            notices.write_text("https://github.com/eltavine/Duck-ToolBox/tree/" + "a" * 40)
+            notices.write_text("https://github.com/AltafYafai/Sky-Integrity-Suite/tree/" + "a" * 40)
             legacy = ["webroot/licenses/corresponding-source.tar.gz",
                       "webroot/licenses/play-integrity-source.tar.gz",
                       "licenses/play-integrity-source.tar.gz"]
@@ -201,7 +201,7 @@ class ShellEntrypointTest(unittest.TestCase):
             binary = str(root / "backend binary")
             output = str(root / "release output")
             result = subprocess.check_output(["bash", str(wrapper), binary, output], text=True)
-            self.assertEqual(json.loads(result), ["--binary", binary, "--output", f"{output}/duck-toolbox-1.2.3.zip"])
+            self.assertEqual(json.loads(result), ["--binary", binary, "--output", f"{output}/sky-integrity-suite-1.2.3.zip"])
 
     def test_rejects_missing_engine_instead_of_emitting_an_incomplete_archive(self):
         with tempfile.TemporaryDirectory() as directory:

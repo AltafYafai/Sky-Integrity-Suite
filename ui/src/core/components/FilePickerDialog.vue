@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog"
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
-import { DuckError, listFiles } from "@/core/duckd"
+import { SkyError, listFiles } from "@/core/skyd"
 import { formatBytes, formatDateTime } from "@/core/format"
 import { notifyError } from "@/core/notify"
 
@@ -102,7 +102,7 @@ async function onSystemFile(event: Event) {
   reading.value = true
   try {
     if (file.size > props.maxBytes) {
-      throw new DuckError(
+      throw new SkyError(
         "file_too_large",
         `Upload limit: ${formatBytes(props.maxBytes)}. Select the file from the device browser instead.`,
         "system.files",

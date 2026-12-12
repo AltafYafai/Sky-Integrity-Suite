@@ -21,8 +21,8 @@ from inputs import LITE_LOCKFILES, LOCKFILES, digest, scan
 from payload import FULL_ID, LITE_ID, module_properties, validate_lite_payload
 
 ROOT = Path(__file__).resolve().parents[2]
-REPOSITORY = "https://github.com/eltavine/Duck-ToolBox"
-MODULE_ID = "SPDXRef-Duck-ToolBox-Module"
+REPOSITORY = "https://github.com/AltafYafai/Sky-Integrity-Suite"
+MODULE_ID = "SPDXRef-Sky-Integrity-Suite-Module"
 SCOPE = (
     "Delivered ZIP files and explicitly embedded components are inventoried by content. "
     "Lockfile packages are declared build inputs, including development, optional and "
@@ -34,7 +34,7 @@ SCOPE = (
 
 
 def identifier(value):
-    return "SPDXRef-Duck-" + hashlib.sha256(value.encode()).hexdigest()[:24]
+    return "SPDXRef-Sky-" + hashlib.sha256(value.encode()).hexdigest()[:24]
 
 
 def package(name, version, location="NOASSERTION", license_id="NOASSERTION", **extra):
@@ -107,7 +107,7 @@ def archive_files(archive, variant="full"):
             return files, metadata
         required = {
             "module.prop",
-            "bin/duckd",
+            "bin/skyd",
             "webroot/index.html",
             "zygisk/arm64-v8a.so",
             "zygisk/armeabi-v7a.so",
@@ -131,7 +131,7 @@ def archive_files(archive, variant="full"):
 
 def embedded_components(root, commit, variant="full"):
     components = [
-        package("duckd", commit, f"{REPOSITORY}/tree/{commit}/crates", "MIT"),
+        package("skyd", commit, f"{REPOSITORY}/tree/{commit}/crates", "MIT"),
         package("webui", commit, f"{REPOSITORY}/tree/{commit}/ui", "MIT"),
     ]
     if variant == "lite":
@@ -267,7 +267,7 @@ def validate(path):
 def generate(root, archive, syft, commit, variant="full"):
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("An immutable source commit is required")
-    with tempfile.TemporaryDirectory(prefix="duck-sbom-") as directory:
+    with tempfile.TemporaryDirectory(prefix="sky-sbom-") as directory:
         lockfiles = LITE_LOCKFILES if variant == "lite" else LOCKFILES
         document = scan(root, Path(directory) / "inputs", syft, commit, lockfiles)
     metadata = assemble(document, root, archive, commit, variant)

@@ -3,19 +3,19 @@
 # tests, then runs them:
 #   1. KernelSU late-loaded with `ksud late-load` (KernelSU's LKM "jailbreak" mode), so no
 #      boot image is patched.
-#   2. The Duck ToolBox module zip and the Tricky Store, TEESimulator and OhMyKeymint
+#   2. The Sky Integrity Suite module zip and the Tricky Store, TEESimulator and OhMyKeymint
 #      releases installed with ksud.
 #   3. WebView debugging and a deep-link token set in the manager's preferences, which
 #      the manager reads in ui/webui/WebViewHelper.kt and navigation3/IntentDispatcher.kt.
 #   4. For each keystore module: only it enabled, a reboot and one late-load (late-load
 #      is meant to run once per boot), then the tests tagged with its module id.
 #
-#   ANDROID_SERIAL=emulator-5554 scripts/device-test.sh dist/duck-toolbox.zip
+#   ANDROID_SERIAL=emulator-5554 scripts/device-test.sh dist/sky-integrity-suite.zip
 #
 # Needs adb, gh (to download releases) and a module zip built by CI or package-module.ps1.
 set -euo pipefail
 
-MODULE_ZIP="${1:?usage: device-test.sh <duck-toolbox module zip>}"
+MODULE_ZIP="${1:?usage: device-test.sh <sky-integrity-suite module zip>}"
 : "${ANDROID_SERIAL:?set ANDROID_SERIAL to the target device}"
 KSU_TAG="${KSU_TAG:-v3.3.0}"
 TS_TAG="${TS_TAG:-1.4.1}"
@@ -99,8 +99,8 @@ wait_for_late_load
 ksud -V
 
 echo "- Installing modules"
-adb push "$MODULE_ZIP" /data/local/tmp/duck-toolbox.zip >/dev/null
-ksud module install /data/local/tmp/duck-toolbox.zip | grep -v inflating
+adb push "$MODULE_ZIP" /data/local/tmp/sky-integrity-suite.zip >/dev/null
+ksud module install /data/local/tmp/sky-integrity-suite.zip | grep -v inflating
 install_release() {
   local repo="$1" tag="$2" glob="$3"
   download "$repo" "$tag" "$glob"
@@ -178,5 +178,5 @@ cd "$(dirname "$0")/../ui"
 for module in tricky_store teesim oh_my_keymint; do
   echo "- Testing with $module"
   activate "$module"
-  DUCK_KSU_TOKEN="$token" pnpm test:device --grep "@$module"
+  SKY_KSU_TOKEN="$token" pnpm test:device --grep "@$module"
 done

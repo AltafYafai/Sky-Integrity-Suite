@@ -5,14 +5,14 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#ifndef DUCK_LANGUAGE_DATA
-#define DUCK_LANGUAGE_DATA "/data/adb/duck-toolbox/var/misc/language"
+#ifndef SKY_LANGUAGE_DATA
+#define SKY_LANGUAGE_DATA "/data/adb/sky-integrity-suite/var/misc/language"
 #endif
-#ifndef DUCK_LANGUAGE_MODULE
-#define DUCK_LANGUAGE_MODULE "/data/adb/modules/duck-toolbox"
+#ifndef SKY_LANGUAGE_MODULE
+#define SKY_LANGUAGE_MODULE "/data/adb/modules/sky-integrity-suite"
 #endif
 
-namespace duck::language {
+namespace sky::language {
 static bool authorized(int fd) {
     // Accept only the privileged peer supplied by the runtime. This checks the
     // descriptor's peer, not an end-user identity behind a runtime relay.
@@ -65,18 +65,18 @@ void companion(int fd) {
     target.uid = uid;
     std::string locale;
     std::vector<char> dex;
-    auto enabled = file(DUCK_LANGUAGE_DATA "/enabled", 64);
+    auto enabled = file(SKY_LANGUAGE_DATA "/enabled", 64);
     if (!enabled.empty() && active(std::string_view(enabled.data(), enabled.size()))
-        && absent(DUCK_LANGUAGE_MODULE "/disable")
-        && absent(DUCK_LANGUAGE_MODULE "/remove")
+        && absent(SKY_LANGUAGE_MODULE "/disable")
+        && absent(SKY_LANGUAGE_MODULE "/remove")
         && uid % 100000 >= 10000 && uid % 100000 < 20000) {
-        auto json = file(DUCK_LANGUAGE_DATA "/rules.json", 65536);
+        auto json = file(SKY_LANGUAGE_DATA "/rules.json", 65536);
         if (!json.empty()) locale = select(std::string_view(json.data(), json.size()), target);
-        if (!locale.empty()) dex = file(DUCK_LANGUAGE_MODULE "/play-integrity/classes.dex", 4 * 1024 * 1024);
+        if (!locale.empty()) dex = file(SKY_LANGUAGE_MODULE "/play-integrity/classes.dex", 4 * 1024 * 1024);
         if (dex.empty()) locale.clear();
         // A stop or parent disable during preparation invalidates this response.
-        if (file(DUCK_LANGUAGE_DATA "/enabled", 64) != enabled
-            || !absent(DUCK_LANGUAGE_MODULE "/disable") || !absent(DUCK_LANGUAGE_MODULE "/remove")) {
+        if (file(SKY_LANGUAGE_DATA "/enabled", 64) != enabled
+            || !absent(SKY_LANGUAGE_MODULE "/disable") || !absent(SKY_LANGUAGE_MODULE "/remove")) {
             locale.clear(); dex.clear();
         }
     }

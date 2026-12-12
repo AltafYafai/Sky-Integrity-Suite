@@ -48,7 +48,7 @@ pub fn startup_ready_at(root: &Path) -> bool {
     if boot.trim().is_empty() || boot.len() > 64 {
         return false;
     }
-    std::fs::read_to_string(root.join("data/adb/duck-device-faker/ready"))
+    std::fs::read_to_string(root.join("data/adb/sky-device-faker/ready"))
         .is_ok_and(|ready| ready == format!("{}:{BUILD}", boot.trim()))
 }
 
@@ -60,11 +60,11 @@ pub(crate) fn enabled_at(root: &Path) -> bool {
 
 /// The acknowledgement identifies a single enable/stop generation.
 pub fn activation_at(root: &Path) -> Option<String> {
-    let token = std::fs::read_to_string(root.join("data/adb/duck-device-faker/enabled")).ok()?;
+    let token = std::fs::read_to_string(root.join("data/adb/sky-device-faker/enabled")).ok()?;
     if token.len() > 256 || token.is_empty() {
         return None;
     }
-    let acknowledged = match std::fs::read_to_string(root.join("data/adb/duck-device-faker/stop")) {
+    let acknowledged = match std::fs::read_to_string(root.join("data/adb/sky-device-faker/stop")) {
         Ok(stop) => token == stop,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => token == "initial",
         Err(_) => false,
@@ -72,11 +72,11 @@ pub fn activation_at(root: &Path) -> Option<String> {
     (acknowledged
         && crate::global_marker::permits(root, &token)
         && !root
-            .join("data/adb/duck-device-faker/cleanup-failed")
+            .join("data/adb/sky-device-faker/cleanup-failed")
             .exists()
-        && active(root, "duck-toolbox")
+        && active(root, "sky-integrity-suite")
         && !root
-            .join("data/adb/modules_update/duck-toolbox/module.prop")
+            .join("data/adb/modules_update/sky-integrity-suite/module.prop")
             .is_file()
         && startup_ready_at(root)
         && !standalone_conflict_at(root))
@@ -90,7 +90,7 @@ mod tests {
     fn gate_requires_opt_in_both_owners_and_no_upstream_conflict() {
         let root = std::env::temp_dir().join(format!("faker-gate-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let data = root.join("data/adb/duck-device-faker");
+        let data = root.join("data/adb/sky-device-faker");
         std::fs::create_dir_all(&data).unwrap();
         assert!(!enabled_at(&root));
         std::fs::write(data.join("enabled"), "initial").unwrap();
@@ -103,15 +103,15 @@ mod tests {
             .as_secs()
             + 60;
         std::fs::write(root.join("proc/stat"), format!("btime {future_boot}\n")).unwrap();
-        for id in ["duck-toolbox", "device_faker"] {
+        for id in ["sky-integrity-suite", "device_faker"] {
             let module = root.join("data/adb/modules").join(id);
             std::fs::create_dir_all(&module).unwrap();
             std::fs::write(module.join("module.prop"), "").unwrap();
-            assert_eq!(enabled_at(&root), id == "duck-toolbox");
-            if id == "duck-toolbox" {
-                let pending = root.join("data/adb/modules_update/duck-toolbox");
+            assert_eq!(enabled_at(&root), id == "sky-integrity-suite");
+            if id == "sky-integrity-suite" {
+                let pending = root.join("data/adb/modules_update/sky-integrity-suite");
                 std::fs::create_dir_all(&pending).unwrap();
-                std::fs::write(pending.join("module.prop"), "id=duck-toolbox").unwrap();
+                std::fs::write(pending.join("module.prop"), "id=sky-integrity-suite").unwrap();
                 assert!(
                     !enabled_at(&root),
                     "a pending update must close new injection"

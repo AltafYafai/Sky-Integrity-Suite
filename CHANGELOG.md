@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Rebrand
+
+- Rename the module and its runtime from Duck ToolBox to Sky Integrity Suite. The
+  module ID, data directories, environment variables, crates, binaries, WebUI
+  identifiers and artifact names change; uninstall older builds before installing
+  this release.
+
 ### Bundled components
 
 - Bundle HMA-OSS from the pinned upstream `oss-179` release archive.
@@ -375,7 +382,7 @@
   instead of misreading data.
 - Unit tests (Vitest) and end-to-end tests (Playwright against a mock KernelSU host) with
   light, dark, right-to-left and Chinese screenshots.
-- Contract tests run every API call through `duckctl.sh` and a real `duckd` build and
+- Contract tests run every API call through `skyctl.sh` and a real `skyd` build and
   parse the results with the WebUI's schemas.
 - Device tests (`scripts/device-test.sh`) drive the WebUI inside the real KernelSU manager
   with each keystore module installed.
@@ -384,7 +391,7 @@
 - Type-checked on the TypeScript 7 engine through typescript-native-bridge.
 
 ### Backend
-- `duckd` builds its CLI from a feature registry. `duckd features` reports the compiled-in
+- `skyd` builds its CLI from a feature registry. `skyd features` reports the compiled-in
   features, and each feature can be built alone.
 - New `system` feature: module and device summary, stable and canary updates with changelog,
   output files, command history, uninstall and reboot.

@@ -8,9 +8,9 @@
 #include <map>
 #include <mutex>
 
-extern "C" void *duck_xdl_dsym_prefix(void *, const char *);
+extern "C" void *sky_xdl_dsym_prefix(void *, const char *);
 
-namespace duck::language {
+namespace sky::language {
 void install_properties(const std::string &locale);
 // C inline hooks cannot carry user data. This adapter owns only LSPlant's native
 // trampolines in this specialized process; feature configuration stays in Java.
@@ -39,7 +39,7 @@ static jclass load(JNIEnv *env, std::vector<char> &dex) {
     if (!loader || env->ExceptionCheck()) return nullptr;
     auto method = env->GetMethodID(loaders, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;");
     if (!method) return nullptr;
-    auto name = env->NewStringUTF("dev.duck.toolbox.language.LanguageHooks");
+    auto name = env->NewStringUTF("dev.skyintegrity.language.LanguageHooks");
     if (!name) return nullptr;
     auto result = static_cast<jclass>(env->CallObjectMethod(loader, method, name));
     return env->ExceptionCheck() ? nullptr : result;
@@ -53,7 +53,7 @@ bool install(JNIEnv *env, const std::string &locale, std::vector<char> &dex) {
         struct Symbols { void *handle; ~Symbols() { xdl_close(handle); } } symbols{art};
         // ShadowHook can install process-wide signal handlers even if initialization fails.
         resident = true;
-        duck::keep_pthread_keys();
+        sky::keep_pthread_keys();
         if (shadowhook_init(SHADOWHOOK_MODE_UNIQUE, false) != 0) return;
         lsplant::InitInfo info{
             .inline_hooker = [](void *target, void *replacement) -> void * {
@@ -79,16 +79,16 @@ bool install(JNIEnv *env, const std::string &locale, std::vector<char> &dex) {
             },
             .art_symbol_prefix_resolver = [art](std::string_view prefix) {
                 std::string name(prefix);
-                return duck_xdl_dsym_prefix(art, name.c_str());
+                return sky_xdl_dsym_prefix(art, name.c_str());
             },
-            .generated_class_name = "DuckLanguageHook_",
+            .generated_class_name = "SkyLanguageHook_",
             .generated_source_name = "LanguageOverrides",
         };
         bool initialized = lsplant::Init(env, info);
         // The pinned LSPlant resolves symbols during InitNative; cached addresses
         // point into ART itself, so xDL's lookup metadata is released on return.
         if (!initialized || env->ExceptionCheck()) {
-            __android_log_print(ANDROID_LOG_WARN, "DuckLanguage", "ART language hooks unavailable");
+            __android_log_print(ANDROID_LOG_WARN, "SkyLanguage", "ART language hooks unavailable");
             return;
         }
         install_properties(locale);
@@ -105,11 +105,11 @@ bool install(JNIEnv *env, const std::string &locale, std::vector<char> &dex) {
         auto tag = env->NewStringUTF(locale.c_str());
         if (!tag || env->ExceptionCheck()) return;
         int count = env->CallStaticIntMethod(entry, method, tag);
-        if (!env->ExceptionCheck()) __android_log_print(ANDROID_LOG_INFO, "DuckLanguage", "Installed %d language hooks", count);
+        if (!env->ExceptionCheck()) __android_log_print(ANDROID_LOG_INFO, "SkyLanguage", "Installed %d language hooks", count);
     };
     setup();
     if (env->ExceptionCheck()) {
-        __android_log_print(ANDROID_LOG_WARN, "DuckLanguage", "Language hook initialization failed");
+        __android_log_print(ANDROID_LOG_WARN, "SkyLanguage", "Language hook initialization failed");
         env->ExceptionClear();
     }
     env->PopLocalFrame(nullptr);

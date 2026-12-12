@@ -11,15 +11,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class InstallGuards(unittest.TestCase):
-    def install(self, architecture, api, edition="duck-toolbox", conflict=False):
-        with tempfile.TemporaryDirectory(prefix="duck-install-guard-") as directory:
+    def install(self, architecture, api, edition="sky-integrity-suite", conflict=False):
+        with tempfile.TemporaryDirectory(prefix="sky-install-guard-") as directory:
             root = Path(directory)
             shutil.copy2(ROOT / "module/customize.sh", root / "customize.sh")
             shutil.copy2(ROOT / "module/identity.sh", root / "identity.sh")
             (root / "module.prop").write_text(f"id={edition}\n")
             (root / "util_functions.sh").write_text('''
 . "$MODPATH/identity.sh"
-MODULE_ID=$(duck_module_id "$MODPATH")
+MODULE_ID=$(sky_module_id "$MODPATH")
 DATA_ROOT="$TEST_RUNTIME"
 conflicting_installation() { [ "$TEST_CONFLICT" = 1 ]; }
 repair_runtime() { mkdir -p "$TEST_RUNTIME"; touch "$TEST_RUNTIME/prepared"; }
@@ -57,13 +57,13 @@ abort() { printf '%s\\n' "$*"; exit 1; }
         self.assertFalse(prepared)
 
     def test_lite_installs_without_device_faker_setup(self):
-        result, prepared = self.install("arm64", 26, "duck-toolbox-lite")
+        result, prepared = self.install("arm64", 26, "sky-integrity-suite-lite")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(prepared)
         self.assertNotIn("Device Faker", result.stdout)
 
     def test_other_edition_blocks_install_before_runtime_changes(self):
-        for edition in ("duck-toolbox", "duck-toolbox-lite"):
+        for edition in ("sky-integrity-suite", "sky-integrity-suite-lite"):
             with self.subTest(edition=edition):
                 result, prepared = self.install("arm64", 26, edition, conflict=True)
                 self.assertNotEqual(result.returncode, 0)
@@ -74,8 +74,8 @@ abort() { printf '%s\\n' "$*"; exit 1; }
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for parent in ("modules", "modules_update"):
-                for edition, other in (("duck-toolbox", "duck-toolbox-lite"),
-                                       ("duck-toolbox-lite", "duck-toolbox")):
+                for edition, other in (("sky-integrity-suite", "sky-integrity-suite-lite"),
+                                       ("sky-integrity-suite-lite", "sky-integrity-suite")):
                     with self.subTest(parent=parent, edition=edition):
                         path = root / parent / other
                         path.mkdir(parents=True, exist_ok=True)
@@ -87,18 +87,18 @@ abort() { printf '%s\\n' "$*"; exit 1; }
 
     def test_edition_lookup_refuses_missing_or_wrong_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
-            module = Path(directory) / "duck-toolbox-lite"
+            module = Path(directory) / "sky-integrity-suite-lite"
             module.mkdir()
-            args = ["sh", "-c", '. "$1"; duck_module_id "$2"',
+            args = ["sh", "-c", '. "$1"; sky_module_id "$2"',
                     "sh", str(ROOT / "module/identity.sh"), str(module)]
-            for body in (None, "id=duck-toolbox\n", "id=duck-toolbox-lite\nid=duck-toolbox-lite\n"):
+            for body in (None, "id=sky-integrity-suite\n", "id=sky-integrity-suite-lite\nid=sky-integrity-suite-lite\n"):
                 if body is not None:
                     (module / "module.prop").write_text(body)
                 result = subprocess.run(args, capture_output=True, timeout=10)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(result.stdout, b"")
-            (module / "module.prop").write_text("id=duck-toolbox-lite\n")
-            self.assertEqual(subprocess.check_output(args, timeout=10), b"duck-toolbox-lite\n")
+            (module / "module.prop").write_text("id=sky-integrity-suite-lite\n")
+            self.assertEqual(subprocess.check_output(args, timeout=10), b"sky-integrity-suite-lite\n")
 
 
 if __name__ == "__main__":

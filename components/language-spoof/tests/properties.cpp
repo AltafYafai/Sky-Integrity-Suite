@@ -5,7 +5,7 @@
 #include <cstring>
 #include <string>
 
-namespace duck::language { void install_properties(const std::string &); }
+namespace sky::language { void install_properties(const std::string &); }
 using Callback = void (*)(void *, const char *, const char *, uint32_t);
 using Get = int (*)(const char *, char *);
 using Read = int (*)(const prop_info *, char *, char *);
@@ -21,7 +21,7 @@ static void original_callback(const prop_info *info, Callback callback, void *co
 static Get get = original_get;
 static Read read = original_read;
 static ReadCallback callback = original_callback;
-extern "C" void *duck_test_dlsym(void *, const char *name) {
+extern "C" void *sky_test_dlsym(void *, const char *name) {
     if (!std::strcmp(name, "__system_property_get")) return reinterpret_cast<void *>(original_get);
     if (!std::strcmp(name, "__system_property_read")) return reinterpret_cast<void *>(original_read);
     if (!std::strcmp(name, "__system_property_read_callback")) return reinterpret_cast<void *>(original_callback);
@@ -41,7 +41,7 @@ extern "C" void *shadowhook_hook_sym_addr(void *target, void *replacement, void 
 int __android_log_print(int, const char *, const char *, ...) { return 0; }
 int main() {
     for (const char *tag : {"en-US", "zh-Hant-TW", "ar"}) {
-        duck::language::install_properties(tag);
+        sky::language::install_properties(tag);
         char value[PROP_VALUE_MAX]{}, name[PROP_NAME_MAX]{};
         assert(get("persist.sys.locale", value) == static_cast<int>(std::strlen(tag)));
         assert(std::string(value) == tag);

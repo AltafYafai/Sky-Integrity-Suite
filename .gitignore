@@ -6,8 +6,8 @@
 /module/webroot/
 /dist/
 /var/
-module/bin/duckd
-module/bin/duckd.exe
+module/bin/skyd
+module/bin/skyd.exe
 module/bin/tini-arm64
 *.zip
 __pycache__/

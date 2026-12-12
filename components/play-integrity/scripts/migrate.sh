@@ -5,7 +5,7 @@
 # Modified 2026-10-24: independent engine packaging, bounded configuration and runtime operations.
 # Modified 2026-10-24: delegate parsing to the GPL CLI; never evaluate file values.
 set -eu
-engine=${PIF_ENGINE_BIN:-/data/adb/modules/duck-toolbox/play-integrity/pif-engine}
+engine=${PIF_ENGINE_BIN:-/data/adb/modules/sky-integrity-suite/play-integrity/pif-engine}
 advanced= force= format=prop
 while [ "$#" -gt 0 ]; do
   case "$1" in

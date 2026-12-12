@@ -53,9 +53,9 @@ fn invoke(args: &[String]) -> Result<Value> {
     command
         .env(
             "CLASSPATH",
-            "/data/adb/modules/duck-toolbox/play-integrity/classes.dex",
+            "/data/adb/modules/sky-integrity-suite/play-integrity/classes.dex",
         )
-        .args(["/system/bin", "dev.duck.toolbox.devicefaker.DensityBridge"])
+        .args(["/system/bin", "dev.skyintegrity.devicefaker.DensityBridge"])
         .args(args);
     let output = crate::bounded::output(command)?;
     let envelope: serde_json::Value = serde_json::from_slice(&output)?;
@@ -65,7 +65,7 @@ fn invoke(args: &[String]) -> Result<Value> {
     Ok(serde_json::from_value(envelope["data"].clone())?)
 }
 fn paths(root: &Path) -> (PathBuf, PathBuf) {
-    let data = root.join("data/adb/duck-device-faker");
+    let data = root.join("data/adb/sky-device-faker");
     (data.join("density.json"), data.join("density.lock"))
 }
 struct DensityLock(File);
@@ -198,7 +198,7 @@ mod tests {
     impl Bridge for Fake {
         fn read(&mut self, user: Option<u32>) -> Result<Value> {
             if let Some(root) = self.change_generation_on_read.take() {
-                let data = root.join("data/adb/duck-device-faker");
+                let data = root.join("data/adb/sky-device-faker");
                 fs::write(data.join("stop"), "next").unwrap();
                 fs::write(data.join("enabled"), "next").unwrap();
             }
@@ -218,13 +218,13 @@ mod tests {
     }
     fn fixture() -> (tempfile::TempDir, Fake) {
         let root = tempfile::tempdir().unwrap();
-        fs::create_dir_all(root.path().join("data/adb/duck-device-faker")).unwrap();
-        let data = root.path().join("data/adb/duck-device-faker");
-        fs::create_dir_all(root.path().join("data/adb/modules/duck-toolbox")).unwrap();
+        fs::create_dir_all(root.path().join("data/adb/sky-device-faker")).unwrap();
+        let data = root.path().join("data/adb/sky-device-faker");
+        fs::create_dir_all(root.path().join("data/adb/modules/sky-integrity-suite")).unwrap();
         fs::write(
             root.path()
-                .join("data/adb/modules/duck-toolbox/module.prop"),
-            "id=duck-toolbox",
+                .join("data/adb/modules/sky-integrity-suite/module.prop"),
+            "id=sky-integrity-suite",
         )
         .unwrap();
         fs::create_dir_all(root.path().join("proc/sys/kernel/random")).unwrap();

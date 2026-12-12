@@ -43,7 +43,7 @@ int __system_property_foreach(void (*visit)(const prop_info *,void *),void *cook
     return 0;
 }
 struct Property { const char *name; const char *value; };
-extern "C" bool duck_faker_patch_existing(const Property *entries, size_t count) {
+extern "C" bool sky_faker_patch_existing(const Property *entries, size_t count) {
     ++patchCalls;
     if (!patchAvailable) return false;
     for (size_t i = 0; i < count; ++i) {

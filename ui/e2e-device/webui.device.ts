@@ -96,7 +96,7 @@ test("@tricky_store gives Tricky Store its own WebUI entry that opens this manag
   if ((await entry.getAttribute("aria-checked")) !== "true") await entry.click()
   await expect(entry).toBeChecked()
   expect(await device.shell("readlink /data/adb/modules/tricky_store/webroot")).toContain(
-    "/data/adb/modules/duck-toolbox/webroot",
+    "/data/adb/modules/sky-integrity-suite/webroot",
   )
 
   const hosted = await device.openWebUI("tricky_store")

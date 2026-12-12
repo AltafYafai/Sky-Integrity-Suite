@@ -8,7 +8,7 @@
 #include <sys/socket.h>
 #include <vector>
 
-namespace duck::language {
+namespace sky::language {
 class Transport {
     int fd;
     std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);

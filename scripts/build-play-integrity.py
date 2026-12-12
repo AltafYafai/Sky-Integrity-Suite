@@ -112,10 +112,10 @@ def main():
     })
     run("cargo", "build", "--locked", "--release", "--manifest-path", ENGINE / "Cargo.toml", "--target-dir", ROOT / "target/pif-engine", "--target", target, env=env)
     run(sys.executable, ROOT / "scripts/build-device-faker.py", "--sdk", args.sdk)
-    env.update({"DUCK_RUNTIME_DIR": str(ROOT / "components/zygisk-runtime"),
-                "DUCK_LANGUAGE_DIR": str(ROOT / "components/language-spoof"),
-                "DUCK_FAKER_LIBRARY": str(ROOT / "target/device-faker/libdevicefaker.a"),
-                "DUCK_FAKER_JAVA": str(ROOT / "components/device-faker/java")})
+    env.update({"SKY_RUNTIME_DIR": str(ROOT / "components/zygisk-runtime"),
+                "SKY_LANGUAGE_DIR": str(ROOT / "components/language-spoof"),
+                "SKY_FAKER_LIBRARY": str(ROOT / "target/device-faker/libdevicefaker.a"),
+                "SKY_FAKER_JAVA": str(ROOT / "components/device-faker/java")})
     wrapper = ENGINE / "android/gradlew"
     gradle_command = [wrapper.with_suffix(".bat")] if os.name == "nt" else ["sh", wrapper]
     run(*gradle_command, "--no-daemon", "assembleRelease", cwd=wrapper.parent, env=env)
@@ -157,12 +157,12 @@ def main():
     # Source links identify the same immutable commit as the engine payload.
     commit = source_revision()
     if commit:
-        source_url = f"https://github.com/eltavine/Duck-ToolBox/tree/{commit}/components/play-integrity"
+        source_url = f"https://github.com/AltafYafai/Sky-Integrity-Suite/tree/{commit}/components/play-integrity"
         (notices / "SOURCE.txt").write_text(
             f"Corresponding Play Integrity GPLv3 source (Git commit {commit}):\n"
             f"{source_url}\n"
             "Build and dependency retrieval script:\n"
-            f"https://github.com/eltavine/Duck-ToolBox/blob/{commit}/scripts/build-play-integrity.py\n"
+            f"https://github.com/AltafYafai/Sky-Integrity-Suite/blob/{commit}/scripts/build-play-integrity.py\n"
             "This script retrieves pinned dependency sources and applies the recorded ShadowHook change.\n"
         )
     (notices.parent / "play-integrity-source.tar.gz").unlink(missing_ok=True)

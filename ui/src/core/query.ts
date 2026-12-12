@@ -1,14 +1,14 @@
 import { MutationCache, QueryClient } from "@tanstack/vue-query"
 
 // A type alias, not an interface: TanStack only accepts meta types assignable to a record.
-type DuckMutationMeta = {
+type SkyMutationMeta = {
   /** Replaces the generic error title in the failure toast. */
   errorTitle?: () => string
 }
 
 declare module "@tanstack/vue-query" {
   interface Register {
-    mutationMeta: DuckMutationMeta
+    mutationMeta: SkyMutationMeta
   }
 }
 
@@ -30,7 +30,7 @@ export function createQueryClient(hooks: QueryHooks = {}): QueryClient {
     }),
     defaultOptions: {
       queries: {
-        // duckd is local: never pause for connectivity, and its errors are deterministic.
+        // skyd is local: never pause for connectivity, and its errors are deterministic.
         networkMode: "always",
         retry: false,
         refetchOnWindowFocus: false,

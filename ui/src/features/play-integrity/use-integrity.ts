@@ -9,7 +9,7 @@ import { libraryApi } from "./library-api"
 import type { Options, Preview, Task } from "./api"
 import { useIntegrityI18n } from "./i18n"
 
-const TASK_STORAGE_KEY = "duck-toolbox/play-integrity-task"
+const TASK_STORAGE_KEY = "sky-integrity-suite/play-integrity-task"
 
 export function useIntegrity() {
   const { t } = useIntegrityI18n()
@@ -37,7 +37,7 @@ export function useIntegrity() {
   >([])
   const task = ref<Task | null>(null)
   const taskId = useStorage(TASK_STORAGE_KEY, "")
-  const backup = useStorage("duck-toolbox/play-integrity-backup", "")
+  const backup = useStorage("sky-integrity-suite/play-integrity-backup", "")
   const options = ref<Options>({
     enabled: false,
     mode: "full",

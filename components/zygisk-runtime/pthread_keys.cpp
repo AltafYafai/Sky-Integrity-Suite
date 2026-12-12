@@ -23,16 +23,16 @@ Key keys[PTHREAD_KEYS_MAX]{};
 constinit std::atomic<bool> resident{false};
 }
 
-void duck::keep_pthread_keys() {
+void sky::keep_pthread_keys() {
     resident.store(true, std::memory_order_release);
 }
 
-bool duck::pthread_keys_allow_unload() {
+bool sky::pthread_keys_allow_unload() {
     return !resident.load(std::memory_order_acquire);
 }
 
 extern "C" int __wrap_pthread_key_create(pthread_key_t *id, Destructor destroy) {
-    if (!duck::pthread_keys_allow_unload()) return __real_pthread_key_create(id, destroy);
+    if (!sky::pthread_keys_allow_unload()) return __real_pthread_key_create(id, destroy);
     for (auto &key : keys) {
         if (key.active) continue;
         // Bionic invalidates a deleted key without clearing its destructor field.
@@ -45,7 +45,7 @@ extern "C" int __wrap_pthread_key_create(pthread_key_t *id, Destructor destroy) 
 }
 
 extern "C" int __wrap_pthread_key_delete(pthread_key_t id) {
-    if (!duck::pthread_keys_allow_unload()) return __real_pthread_key_delete(id);
+    if (!sky::pthread_keys_allow_unload()) return __real_pthread_key_delete(id);
     for (auto &key : keys) {
         if (!key.active || key.id != id) continue;
         int result = __real_pthread_key_delete(id);
@@ -58,7 +58,7 @@ extern "C" int __wrap_pthread_key_delete(pthread_key_t id) {
 // Run after C++ static destructors and before Android's .fini_array.0 emutls
 // cleanup. The latter may try to delete an already released key via the wrapper.
 [[gnu::destructor(101)]] static void release_pthread_keys() {
-    if (!duck::pthread_keys_allow_unload()) return;
+    if (!sky::pthread_keys_allow_unload()) return;
     for (int round = 0; round < PTHREAD_DESTRUCTOR_ITERATIONS; ++round) {
         bool called = false;
         for (auto key : keys) {

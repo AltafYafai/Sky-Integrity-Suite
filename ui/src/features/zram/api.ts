@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { duckd } from "@/core/duckd"
+import { skyd } from "@/core/skyd"
 
 const unsigned = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 const configSchema = z.object({
@@ -82,9 +82,9 @@ const resultSchema = z.object({
 })
 export type ZramResult = z.infer<typeof resultSchema>
 export const zramApi = {
-  status: () => duckd(["zram", "status"], { schema: statusSchema }),
+  status: () => skyd(["zram", "status"], { schema: statusSchema }),
   apply: (device: ZramDevice, config: ZramConfig) =>
-    duckd(["zram", "apply"], {
+    skyd(["zram", "apply"], {
       input: {
         device: device.name,
         revision: device.revision,
@@ -95,12 +95,12 @@ export const zramApi = {
       schema: resultSchema,
     }),
   restore: (device: ZramDevice) =>
-    duckd(["zram", "restore"], {
+    skyd(["zram", "restore"], {
       input: { device: device.name, revision: device.revision, confirmed: true, action: "restore" },
       schema: resultSchema,
     }),
   save: (device: ZramDevice, config: ZramConfig, applyAtBoot: boolean) =>
-    duckd(["zram", "save"], {
+    skyd(["zram", "save"], {
       input: {
         profile: { device: device.name, config, apply_at_boot: applyAtBoot },
         revision: device.revision,
@@ -108,5 +108,5 @@ export const zramApi = {
       },
       schema: profileSchema,
     }),
-  forget: (device: string) => duckd(["zram", "forget", device], { schema: z.boolean() }),
+  forget: (device: string) => skyd(["zram", "forget", device], { schema: z.boolean() }),
 }

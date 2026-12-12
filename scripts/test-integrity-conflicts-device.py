@@ -7,7 +7,7 @@ import time
 import tomllib
 import unittest
 
-MODULE = "/data/adb/modules/duck-toolbox"
+MODULE = "/data/adb/modules/sky-integrity-suite"
 PI_DATA = "/data/adb/play-integrity"
 OMK = "/data/misc/keystore/omk"
 
@@ -24,7 +24,7 @@ class Conflicts(unittest.TestCase):
         return result.stdout
 
     def request(self, feature, operation, payload=None, ok=True):
-        command = f"{MODULE}/bin/duckctl.sh {feature} {operation}"
+        command = f"{MODULE}/bin/skyctl.sh {feature} {operation}"
         if payload is not None:
             command += " --stdin-json"
         result = subprocess.run(

@@ -50,7 +50,7 @@ function back() {
       </Button>
       <img
         v-else
-        src="/duck-logo.svg"
+        src="/sky-logo.svg"
         alt=""
         class="ms-2 size-7 dark:invert"
         width="28"

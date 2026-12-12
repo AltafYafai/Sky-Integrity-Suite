@@ -22,7 +22,7 @@ def main():
     payload.mkdir(parents=True, exist_ok=True)
 
     dest_zip = payload / "zygisk-next.zip"
-    request = urllib.request.Request(url, headers={"User-Agent": "Duck-ToolBox"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Sky-Integrity-Suite"})
     with urllib.request.urlopen(request, timeout=120) as response, dest_zip.open("wb") as out:
         shutil.copyfileobj(response, out)
 

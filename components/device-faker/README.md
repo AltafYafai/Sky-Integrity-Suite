@@ -4,7 +4,7 @@
 pinned by `UPSTREAM_REVISION` and `UPSTREAM.json`. Original LICENSE and NOTICES
 are retained. This is a normal source component; no Git submodule initialization
 or additional root-manager module is needed. The manager and Java density helper
-use the same license. The MIT `duckd` adapter uses a bounded process interface.
+use the same license. The MIT `skyd` adapter uses a bounded process interface.
 
 ## Build and verification
 
@@ -38,7 +38,7 @@ pending updates or cleanup, absent readiness or a loaded
 standalone `device_faker` closes the gate. A standalone disable flag must predate
 the current boot. Reboot after installation or disabling a conflicting module.
 
-Private state lives under `/data/adb/duck-device-faker`. Standalone configuration
+Private state lives under `/data/adb/sky-device-faker`. Standalone configuration
 is read only for explicit import preview. Empty defaults select no apps. Saving,
 importing and restoring do not enable injection. Stop remains available while
 configuration is invalid or another operation is running. Existing process-local

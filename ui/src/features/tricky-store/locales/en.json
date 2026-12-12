@@ -116,13 +116,13 @@
     "version": "Bundle {version}",
     "help": "Help translate",
     "telegram": "Tricky Addon on Telegram",
-    "guide": "The Tricky Store manager uses Tricky Addon's translations. Improve them on [Crowdin](https://crowdin.com/project/TA_utl); *Update translations* brings the latest ones here without a module update.\n\nEverything else is translated in Duck ToolBox's `locales/*.json` files. Open a pull request on [GitHub]({repository}) to add or fix a language."
+    "guide": "The Tricky Store manager uses Tricky Addon's translations. Improve them on [Crowdin](https://crowdin.com/project/TA_utl); *Update translations* brings the latest ones here without a module update.\n\nEverything else is translated in Sky Integrity Suite's `locales/*.json` files. Open a pull request on [GitHub]({repository}) to add or fix a language."
   },
   "help": {
     "modes": "Modes",
     "modesDescription": "Long-press a selected app (or tap its tune button) to force certificate generating (`!`) or leaf hack (`?`) for it, or to give it its own policy. Only Tricky Store supports this.",
     "backends": "Supported modules",
-    "backendsDescription": "Tricky Store (config.ini and legacy target.txt), TEESimulator (config.json) and OhMyKeymint (injector.toml and config.toml). Duck ToolBox writes the active module's own format."
+    "backendsDescription": "Tricky Store (config.ini and legacy target.txt), TEESimulator (config.json) and OhMyKeymint (injector.toml and config.toml). Sky Integrity Suite writes the active module's own format."
   },
   "errors": {
     "no_backend": "No keystore module is installed",

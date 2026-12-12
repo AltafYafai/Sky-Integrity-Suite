@@ -29,7 +29,7 @@ AVB_DEFAULTS = {
 
 class PropHandler(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="duck-prop-test-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="sky-prop-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.module = self.root / "module"
@@ -50,7 +50,7 @@ class PropHandler(unittest.TestCase):
             script.write_text(script.read_text().replace("/data/adb/", str(self.adb) + "/")
                               .replace("/storage/emulated/0/", str(self.storage) + "/"))
         (self.module / "bin").mkdir()
-        self.executable(self.module / "bin/duckctl.sh", "#!/bin/sh\nexit 0\n")
+        self.executable(self.module / "bin/skyctl.sh", "#!/bin/sh\nexit 0\n")
         self.state = self.root / "properties.json"
         self.reset()
         # Match the shell features of the root manager's BusyBox on Linux hosts too.

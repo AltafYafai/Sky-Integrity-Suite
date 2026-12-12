@@ -335,7 +335,7 @@ it("persists a delayed start after page disposal and resumes it in the next view
   pending.resolve({ id: "delayed", state: "running", result: null, error: null, output: "" })
   await request
   await flushPromises()
-  expect(localStorage.getItem("duck-toolbox/play-integrity-task")).toBe("delayed")
+  expect(localStorage.getItem("sky-integrity-suite/play-integrity-task")).toBe("delayed")
   expect(next.taskId.value).toBe("delayed")
   expect(next.task.value?.id).toBe("delayed")
   expect(old.preview.value).toBeNull()
@@ -364,7 +364,7 @@ for (const failed of [false, true]) {
     await request
     await flushPromises()
     expect(next.taskId.value).toBe("new")
-    expect(localStorage.getItem("duck-toolbox/play-integrity-task")).toBe("new")
+    expect(localStorage.getItem("sky-integrity-suite/play-integrity-task")).toBe("new")
     expect(next.task.value?.id).toBe("new")
     expect(notifyError).not.toHaveBeenCalled()
   })

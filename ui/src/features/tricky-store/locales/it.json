@@ -116,13 +116,13 @@
     "version": "Pacchetto {version}",
     "help": "Aiuta a tradurre",
     "telegram": "Tricky Addon su Telegram",
-    "guide": "Il gestore di Tricky Store usa le traduzioni di Tricky Addon. Migliorale su [Crowdin](https://crowdin.com/project/TA_utl); *Aggiorna pacchetto di traduzione* scarica qui le più recenti senza aggiornare il modulo.\n\nTutto il resto è tradotto nei file `locales/*.json` di Duck ToolBox. Apri una pull request su [GitHub]({repository}) per aggiungere o correggere una lingua."
+    "guide": "Il gestore di Tricky Store usa le traduzioni di Tricky Addon. Migliorale su [Crowdin](https://crowdin.com/project/TA_utl); *Aggiorna pacchetto di traduzione* scarica qui le più recenti senza aggiornare il modulo.\n\nTutto il resto è tradotto nei file `locales/*.json` di Sky Integrity Suite. Apri una pull request su [GitHub]({repository}) per aggiungere o correggere una lingua."
   },
   "help": {
     "modes": "Modalità",
     "modesDescription": "Tieni premuta un'app selezionata (o tocca il suo pulsante di regolazione) per forzare la generazione del certificato (`!`) o il leaf hack (`?`), oppure per assegnarle una politica dedicata. Solo Tricky Store lo supporta.",
     "backends": "Moduli supportati",
-    "backendsDescription": "Tricky Store (config.ini e il vecchio target.txt), TEESimulator (config.json) e OhMyKeymint (injector.toml e config.toml). Duck ToolBox scrive nel formato specifico del modulo attivo."
+    "backendsDescription": "Tricky Store (config.ini e il vecchio target.txt), TEESimulator (config.json) e OhMyKeymint (injector.toml e config.toml). Sky Integrity Suite scrive nel formato specifico del modulo attivo."
   },
   "errors": {
     "no_backend": "Nessun modulo keystore installato",

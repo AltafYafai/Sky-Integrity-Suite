@@ -1,7 +1,7 @@
 import { defineStore } from "pinia"
 import { computed, ref, shallowRef } from "vue"
 
-import { DuckError } from "@/core/duckd"
+import { SkyError } from "@/core/skyd"
 
 import type { Policy, SaveRequest, Status, TargetMode } from "./api"
 import { trickyStoreApi } from "./api"
@@ -72,7 +72,7 @@ export const useTrickyStore = defineStore("tricky-store", () => {
 
   async function write(request: SaveRequest) {
     if (saving.value)
-      throw new DuckError("operation_pending", "A save is already running", "tricky-store.save")
+      throw new SkyError("operation_pending", "A save is already running", "tricky-store.save")
     saving.value = true
     try {
       const result = await trickyStoreApi.save({

@@ -116,13 +116,13 @@
     "version": "Пакет {version}",
     "help": "Допомогти з перекладом",
     "telegram": "Tricky Addon у Telegram",
-    "guide": "Менеджер Tricky Store використовує переклади Tricky Addon. Покращуйте їх на [Crowdin](https://crowdin.com/project/TA_utl); дія *Оновити мовний пакет* завантажує найновіші переклади без оновлення модуля.\n\nРешта текстів перекладається у файлах `locales/*.json` Duck ToolBox. Відкрийте запит на злиття на [GitHub]({repository}), щоб додати або виправити мову."
+    "guide": "Менеджер Tricky Store використовує переклади Tricky Addon. Покращуйте їх на [Crowdin](https://crowdin.com/project/TA_utl); дія *Оновити мовний пакет* завантажує найновіші переклади без оновлення модуля.\n\nРешта текстів перекладається у файлах `locales/*.json` Sky Integrity Suite. Відкрийте запит на злиття на [GitHub]({repository}), щоб додати або виправити мову."
   },
   "help": {
     "modes": "Режими",
     "modesDescription": "Натисніть і утримуйте вибраний застосунок (або торкніться його кнопки налаштування), щоб примусово ввімкнути створення сертифіката (`!`) чи leaf hack (`?`) або задати власну політику. Це підтримує лише Tricky Store.",
     "backends": "Підтримувані модулі",
-    "backendsDescription": "Tricky Store (config.ini та попередній target.txt), TEESimulator (config.json) і OhMyKeymint (injector.toml та config.toml). Duck ToolBox записує дані у власному форматі активного модуля."
+    "backendsDescription": "Tricky Store (config.ini та попередній target.txt), TEESimulator (config.json) і OhMyKeymint (injector.toml та config.toml). Sky Integrity Suite записує дані у власному форматі активного модуля."
   },
   "errors": {
     "no_backend": "Модуль сховища ключів не встановлено",

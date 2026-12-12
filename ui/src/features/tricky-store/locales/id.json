@@ -116,13 +116,13 @@
     "version": "Paket {version}",
     "help": "Bantu terjemahkan",
     "telegram": "Tricky Addon di Telegram",
-    "guide": "Pengelola Tricky Store memakai terjemahan Tricky Addon. Sempurnakan terjemahannya di [Crowdin](https://crowdin.com/project/TA_utl); *Update translation bundle* mengambil terjemahan terbaru tanpa perlu update modul.\n\nSemua teks lainnya diterjemahkan di file `locales/*.json` milik Duck ToolBox. Buka pull request di [GitHub]({repository}) untuk menambahkan atau memperbaiki bahasa."
+    "guide": "Pengelola Tricky Store memakai terjemahan Tricky Addon. Sempurnakan terjemahannya di [Crowdin](https://crowdin.com/project/TA_utl); *Update translation bundle* mengambil terjemahan terbaru tanpa perlu update modul.\n\nSemua teks lainnya diterjemahkan di file `locales/*.json` milik Sky Integrity Suite. Buka pull request di [GitHub]({repository}) untuk menambahkan atau memperbaiki bahasa."
   },
   "help": {
     "modes": "Mode",
     "modesDescription": "Tekan lama aplikasi yang dipilih (atau ketuk tombol penyesuaiannya) untuk memaksakan mode pembuatan sertifikat (`!`) atau leaf hack (`?`), atau untuk memberinya kebijakan sendiri. Hanya Tricky Store yang mendukung fitur ini.",
     "backends": "Modul yang didukung",
-    "backendsDescription": "Tricky Store (config.ini dan target.txt lama), TEESimulator (config.json), dan OhMyKeymint (injector.toml dan config.toml). Duck ToolBox menulis dalam format milik modul yang aktif."
+    "backendsDescription": "Tricky Store (config.ini dan target.txt lama), TEESimulator (config.json), dan OhMyKeymint (injector.toml dan config.toml). Sky Integrity Suite menulis dalam format milik modul yang aktif."
   },
   "errors": {
     "no_backend": "Tidak ada modul keystore yang terinstal",

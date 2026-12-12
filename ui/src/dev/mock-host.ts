@@ -1,6 +1,6 @@
 /**
  * A stand-in for the KernelSU `window.ksu` object, used by `pnpm dev` in a desktop browser
- * and by the E2E build. It parses the exact shell lines `core/duckd` sends and answers
+ * and by the E2E build. It parses the exact shell lines `core/skyd` sends and answers
  * with envelopes from each feature's `mock.ts`, so the whole bridge path is exercised.
  *
  * Query parameters: `?host=<module id>` pretends the WebUI was opened from that module;
@@ -74,7 +74,7 @@ function words(line: string): string[] {
 
 function parse(command: string) {
   const [first = "", ...rest] = command.split("\n")
-  const hasInput = /<<'(DUCK_EOF_[A-Z0-9]+)'$/.test(first)
+  const hasInput = /<<'(SKY_EOF_[A-Z0-9]+)'$/.test(first)
   const input = hasInput ? JSON.parse(rest.slice(0, -1).join("\n")) : undefined
   const [, ...argv] = words(first)
   const positional: string[] = []
@@ -155,7 +155,7 @@ export function installMockHost(): void {
   if (scope.ksu) return
   const params = new URLSearchParams(location.search)
   const latency = Number(params.get("latency") ?? 150)
-  const host = params.get("host") ?? "duck-toolbox"
+  const host = params.get("host") ?? "sky-integrity-suite"
 
   scope.ksu = {
     exec(command: string, _options: string, callback: string) {

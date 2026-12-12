@@ -8,7 +8,7 @@
 #include <map>
 #include <string>
 
-namespace duck::language {
+namespace sky::language {
 class Properties {
     using Callback = void (*)(void *, const char *, const char *, uint32_t);
     using ReadCallback = void (*)(const prop_info *, Callback, void *);
@@ -74,7 +74,7 @@ public:
         auto attach = [](const char *name, void *replacement, void **original) {
             void *symbol = dlsym(RTLD_DEFAULT, name);
             if (!symbol || !shadowhook_hook_sym_addr(symbol, replacement, original))
-                __android_log_print(ANDROID_LOG_WARN, "DuckLanguage", "Native language hook unavailable: %s", name);
+                __android_log_print(ANDROID_LOG_WARN, "SkyLanguage", "Native language hook unavailable: %s", name);
         };
         attach("__system_property_get", reinterpret_cast<void *>(get), reinterpret_cast<void **>(&original_get));
         attach("__system_property_read", reinterpret_cast<void *>(read), reinterpret_cast<void **>(&original_read));

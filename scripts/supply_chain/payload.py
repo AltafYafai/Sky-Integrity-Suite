@@ -3,13 +3,13 @@
 import json
 import re
 
-FULL_ID = "duck-toolbox"
-LITE_ID = "duck-toolbox-lite"
-ARTIFACT_PREFIX = {FULL_ID: FULL_ID, LITE_ID: "duck-lite"}
+FULL_ID = "sky-integrity-suite"
+LITE_ID = "sky-integrity-suite-lite"
+ARTIFACT_PREFIX = {FULL_ID: FULL_ID, LITE_ID: "sky-integrity-suite-lite"}
 LITE_SOURCES = (
     "LICENSE",
     "action.sh",
-    "bin/duckctl.sh",
+    "bin/skyctl.sh",
     "boot-completed.sh",
     "customize.sh",
     "hotinstall.sh",
@@ -23,11 +23,11 @@ LITE_SOURCES = (
     "util_functions.sh",
 )
 LITE_REQUIRED = set(LITE_SOURCES) | {
-    "bin/duckd",
+    "bin/skyd",
     "module.prop",
     "webroot/build.json",
     "webroot/config.json",
-    "webroot/duck-logo.svg",
+    "webroot/sky-logo.svg",
     "webroot/index.html",
 }
 LITE_WEBUI = {"edition": "lite", "features": ["rkp", "rkp-device", "tricky-store"]}
@@ -47,10 +47,10 @@ def validate_lite_payload(names, read, metadata):
         raise ValueError("Invalid Lite WebUI feature catalog")
     if not any(name.startswith("webroot/assets/") and name.endswith(".js") for name in names):
         raise ValueError("Missing Lite WebUI JavaScript")
-    binary = read("bin/duckd")
+    binary = read("bin/skyd")
     if not binary.startswith(b"\x7fELF\x02\x01") or binary[18:20] != b"\xb7\x00":
         raise ValueError("Lite requires an Android ARM64 ELF backend")
-    if b"Duck ToolBox Lite backend." not in binary:
+    if b"Sky Integrity Suite Lite backend." not in binary:
         raise ValueError("Lite backend was not built with the Lite feature set")
 
 

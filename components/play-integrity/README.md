@@ -1,6 +1,6 @@
 # Play Integrity Engine
 
-A GPLv3 source component embedded in Duck ToolBox, derived from Play Integrity
+A GPLv3 source component embedded in Sky Integrity Suite, derived from Play Integrity
 Fork at revision `23ec56c2440c4fd1a5e893a23ef7861d6366a828`.
 See NOTICE, LICENSE and UPSTREAM.json. It is a regular source directory, with no
 Git submodule or separate root-manager installation. Its CLI remains the process
@@ -14,11 +14,11 @@ Requires Python 3.12+, Rust 1.89+, JDK 21, Android SDK 37, Build Tools 37.0.0 an
 SOURCE.txt identify the exact build commit. The repository contains the component
 source, lockfiles and build scripts that retrieve the pinned native dependencies.
 The root Zygisk libraries compose PI and Device Faker; classes.dex, scripts and
-the arm64 CLI are included in the single installable Duck ToolBox module.
+the arm64 CLI are included in the single installable Sky Integrity Suite module.
 The host CLI and tests build with `cargo test --manifest-path Cargo.toml` here.
 
 Root managers load `zygisk/arm64-v8a.so` and `zygisk/armeabi-v7a.so`. By default
-the payload directory is `/data/adb/modules/duck-toolbox/play-integrity`; the data
+the payload directory is `/data/adb/modules/sky-integrity-suite/play-integrity`; the data
 directory is `/data/adb/play-integrity`. Native builds may override PIF_MODULE_DIR
 and PIF_DATA_DIR for build/test fixtures. The CLI accepts PIF_ENGINE_MODULE,
 PIF_ENGINE_DATA and PIF_ENGINE_SYSROOT; all must be absolute paths.

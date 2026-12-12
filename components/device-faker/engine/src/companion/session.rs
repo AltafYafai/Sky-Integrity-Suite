@@ -193,7 +193,7 @@ pub(super) fn deactivate_session(sess: &mut Session, _focused: &str) -> bool {
     if restored {
         sess.activated = false;
     }
-    let marker = std::path::Path::new("/data/adb/duck-device-faker/cleanup-failed");
+    let marker = std::path::Path::new("/data/adb/sky-device-faker/cleanup-failed");
     if restored {
         let _ = std::fs::remove_file(marker);
     } else {

@@ -287,7 +287,7 @@ fn apply_resetprop_session(
     Ok(backups_for_response)
 }
 
-const LOG_PATH: &str = "/data/adb/duck-device-faker/logs/device_faker.log";
+const LOG_PATH: &str = "/data/adb/sky-device-faker/logs/device_faker.log";
 
 fn write_log_lines(request: WriteLogRequest) -> anyhow::Result<()> {
     if request.lines.is_empty() {

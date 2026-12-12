@@ -1,10 +1,10 @@
 # Licensing boundaries
 
-Duck ToolBox's independently written management code remains under the root MIT
+The upstream Duck ToolBox management code incorporated here remains under the root MIT
 license. The Play Integrity engine is a separate program distributed in the same
 installation archive and a regular embedded source directory, without a Git submodule.
 Its native library is loaded by Zygisk into selected Android
-processes; it is not linked into the `duckd` management executable. Management uses
+processes; it is not linked into the `skyd` management executable. Management uses
 the documented engine CLI and configuration formats.
 
 All code derived from Play Integrity Fork, including translated or adapted code,
@@ -20,7 +20,7 @@ record the dependency versions used by that commit.
 The composite Zygisk library statically links the Play Integrity and Device Faker
 engines and the callback dispatcher. This combined library is distributed under
 GPL-3.0-only; original dependency licenses and copyright notices still apply.
-The `duckd` executable communicates with the separate management processes and does
+The `skyd` executable communicates with the separate management processes and does
 not link either GPL engine. The root MIT license does not replace component terms.
 
 The language spoofing component in `components/language-spoof` also joins the GPL
@@ -29,7 +29,7 @@ under LGPL-3.0 and parallel-hashmap under Apache-2.0. A small MIT-licensed adapt
 of the existing xDL symbol lookup supplies ART prefix resolution. Original notices
 and licenses accompany the combined library. Source revisions and retrieval
 instructions are recorded in the component's NOTICE and README. The MIT
-`duck-misc` management crate does not link this component.
+management crates do not link this component.
 
 Existing third-party notices, including `module/licenses/rkp-v1-oracle.txt`, remain
 applicable to their respective components.
@@ -49,7 +49,7 @@ Gzip decoding uses the existing locked `flate2` / `zlib-rs` backend.
 The separate static ARM64 Tini executable is pinned to upstream v0.19.0 and its
 SHA-256 in `components/linux-env/tini.json`; its original copyright and MIT license
 are included in `module/licenses/tini-MIT.txt`. It is copied into each environment's
-private runtime mount and is not linked into `duckd`.
+private runtime mount and is not linked into `skyd`.
 
 Device Faker source is embedded under `components/device-faker/engine`, derived
 from Seyud/device_faker at the revision in `UPSTREAM_REVISION`. It is a normal

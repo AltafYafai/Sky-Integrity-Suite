@@ -6,7 +6,7 @@
 #include <poll.h>
 #include <sys/socket.h>
 
-namespace duck {
+namespace sky {
 bool channel(int fd, unsigned char &id, bool writing) {
     std::array<unsigned char, 5> frame{prefix[0], prefix[1], prefix[2], prefix[3], id};
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(1);

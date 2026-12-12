@@ -19,7 +19,7 @@ pub fn resolve_at(root: &Path, package: &str) -> Result<Option<Activation>> {
     let Some(generation) = gate::activation_at(root) else {
         return Ok(None);
     };
-    let path = root.join("data/adb/duck-device-faker/config/config.toml");
+    let path = root.join("data/adb/sky-device-faker/config/config.toml");
     let mut content = String::new();
     std::fs::File::open(path)?
         .take(48 * 1024 + 1)
@@ -69,12 +69,12 @@ mod tests {
 
     fn fixture() -> tempfile::TempDir {
         let root = tempfile::tempdir().unwrap();
-        let data = root.path().join("data/adb/duck-device-faker");
-        let module = root.path().join("data/adb/modules/duck-toolbox");
+        let data = root.path().join("data/adb/sky-device-faker");
+        let module = root.path().join("data/adb/modules/sky-integrity-suite");
         fs::create_dir_all(data.join("config")).unwrap();
         fs::create_dir_all(&module).unwrap();
         fs::create_dir_all(root.path().join("proc/sys/kernel/random")).unwrap();
-        fs::write(module.join("module.prop"), "id=duck-toolbox").unwrap();
+        fs::write(module.join("module.prop"), "id=sky-integrity-suite").unwrap();
         fs::write(
             root.path().join("proc/sys/kernel/random/boot_id"),
             "boot-one",
@@ -110,7 +110,7 @@ mod tests {
         let root = fixture();
         fs::write(
             root.path()
-                .join("data/adb/duck-device-faker/config/config.toml"),
+                .join("data/adb/sky-device-faker/config/config.toml"),
             r#"
 [[apps]]
 package = "com.example.app"
@@ -139,7 +139,7 @@ model = "Unrelated"
     #[test]
     fn stopped_or_unready_engine_never_returns_private_configuration() {
         let root = fixture();
-        let data = root.path().join("data/adb/duck-device-faker");
+        let data = root.path().join("data/adb/sky-device-faker");
         fs::write(data.join("stop"), "new-generation").unwrap();
         assert!(
             resolve_at(root.path(), "com.example.app@0")
@@ -165,7 +165,7 @@ model = "Unrelated"
         let root = fixture();
         let path = root
             .path()
-            .join("data/adb/duck-device-faker/config/config.toml");
+            .join("data/adb/sky-device-faker/config/config.toml");
         fs::write(&path, "invalid[").unwrap();
         assert!(resolve_at(root.path(), "com.example.app@0").is_err());
         fs::write(path, " ".repeat(48 * 1024 + 1)).unwrap();
@@ -175,7 +175,7 @@ model = "Unrelated"
     #[test]
     fn reenable_does_not_validate_an_older_snapshot() {
         let root = fixture();
-        let data = root.path().join("data/adb/duck-device-faker");
+        let data = root.path().join("data/adb/sky-device-faker");
         let initial = resolve_at(root.path(), "com.example.app@0")
             .unwrap()
             .unwrap();
@@ -201,7 +201,7 @@ model = "Unrelated"
         let root = fixture();
         let path = root
             .path()
-            .join("data/adb/duck-device-faker/config/config.toml");
+            .join("data/adb/sky-device-faker/config/config.toml");
         for content in [
             "[[apps]]\npackage='com.example.app@999'\nmodel='Phone'\n",
             "[templates.phone]\npackages=['com.example.app@999']\nmodel='Phone'\n",
@@ -235,7 +235,7 @@ model = "Unrelated"
         let root = fixture();
         let path = root
             .path()
-            .join("data/adb/duck-device-faker/config/config.toml");
+            .join("data/adb/sky-device-faker/config/config.toml");
         let mut content = fs::read_to_string(&path).unwrap();
         content.push('#');
         content.push_str(&"x".repeat(48 * 1024 - content.len()));
@@ -259,7 +259,7 @@ model = "Unrelated"
         let root = fixture();
         let path = root
             .path()
-            .join("data/adb/duck-device-faker/config/config.toml");
+            .join("data/adb/sky-device-faker/config/config.toml");
         let valid = fs::read_to_string(&path).unwrap();
         for invalid in ["sdk_int=-1", "dpi=0", r#"model="\u0000""#] {
             fs::write(&path, format!("{valid}\n[templates.unused]\n{invalid}\n")).unwrap();
@@ -273,22 +273,22 @@ model = "Unrelated"
     #[test]
     fn lifecycle_blocks_prevent_publishing_private_configuration() {
         for (path, content) in [
-            ("data/adb/modules/duck-toolbox/disable", ""),
-            ("data/adb/modules/duck-toolbox/remove", ""),
+            ("data/adb/modules/sky-integrity-suite/disable", ""),
+            ("data/adb/modules/sky-integrity-suite/remove", ""),
             (
-                "data/adb/modules_update/duck-toolbox/module.prop",
-                "id=duck-toolbox",
+                "data/adb/modules_update/sky-integrity-suite/module.prop",
+                "id=sky-integrity-suite",
             ),
             (
                 "data/adb/modules/device_faker/module.prop",
                 "id=device_faker",
             ),
             (
-                "data/adb/duck-device-faker/cleanup-failed",
+                "data/adb/sky-device-faker/cleanup-failed",
                 "boot-one:initial",
             ),
-            ("data/adb/duck-device-faker/global-active", "invalid"),
-            ("data/adb/duck-device-faker/ready", "another-build"),
+            ("data/adb/sky-device-faker/global-active", "invalid"),
+            ("data/adb/sky-device-faker/ready", "another-build"),
             ("proc/sys/kernel/random/boot_id", "another-boot"),
         ] {
             let root = fixture();
@@ -316,7 +316,7 @@ model = "Unrelated"
         };
         for reenable in [false, true] {
             let root = fixture();
-            let data = root.path().join("data/adb/duck-device-faker");
+            let data = root.path().join("data/adb/sky-device-faker");
             let path = data.join("config/config.toml");
             let content = fs::read(&path).unwrap();
             fs::remove_file(&path).unwrap();

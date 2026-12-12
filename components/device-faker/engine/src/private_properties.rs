@@ -9,7 +9,7 @@ struct Property {
 
 /// The caller owns the array and its NUL-terminated strings until this call returns.
 #[unsafe(no_mangle)]
-unsafe extern "C" fn duck_faker_patch_existing(entries: *const Property, count: usize) -> bool {
+unsafe extern "C" fn sky_faker_patch_existing(entries: *const Property, count: usize) -> bool {
     if entries.is_null() || count == 0 || count > 1024 {
         return false;
     }

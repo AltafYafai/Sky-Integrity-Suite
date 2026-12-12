@@ -1,7 +1,7 @@
 import { reactive } from "vue"
 import { toast } from "vue-sonner"
 
-import { isDuckError } from "@/core/duckd"
+import { isSkyError } from "@/core/skyd"
 import { findFeature } from "@/core/features"
 import { i18n } from "@/core/i18n"
 
@@ -22,7 +22,7 @@ export function showErrorDetails(error: unknown): void {
  */
 export function errorTitle(error: unknown): string {
   const { t, te } = i18n.global
-  if (isDuckError(error)) {
+  if (isSkyError(error)) {
     const namespace = findFeature(error.command.split(".")[0] ?? "")?.namespace
     const featureKey = namespace ? `${namespace}.errors.${error.code}` : ""
     if (featureKey && te(featureKey, "en")) return t(featureKey)

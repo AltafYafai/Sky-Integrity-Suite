@@ -65,7 +65,7 @@ Combined stdout/stderr logs are bounded separately to 1 MiB per stream per start
 excess output continues to be drained. Configuration changes are saved for the
 next start; an already queued start retains the configuration it captured.
 
-The terminal button copies `su -c '…/bin/duckd linux-env shell <id>'` for execution
+The terminal button copies `su -c '…/bin/skyd linux-env shell <id>'` for execution
 in a terminal app. This command inherits terminal input/output and joins the running
 environment. It intentionally does not use the JSON API output format. Internal
 supervisor and import-worker commands also bypass the asynchronous JSON dispatcher.
@@ -108,7 +108,7 @@ Android VM** and an independently verified local rootfs. It changes no SELinux m
 python3 scripts/prepare-linux-env.py
 python3 scripts/test-linux-env-device.py \
   --serial emulator-5580 \
-  --binary target/aarch64-linux-android/debug/duckd \
+  --binary target/aarch64-linux-android/debug/skyd \
   --rootfs /absolute/path/rootfs.tar.gz \
   --sha256 <verified-archive-sha256>
 ```

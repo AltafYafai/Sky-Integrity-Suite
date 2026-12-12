@@ -1,6 +1,6 @@
 import { shallowRef } from "vue"
 
-import type { FeatureManifest } from "@/core/duckd"
+import type { FeatureManifest } from "@/core/skyd"
 
 import type { Contribution, ContributionKey, FeatureDefinition } from "./types"
 

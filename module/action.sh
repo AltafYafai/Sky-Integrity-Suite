@@ -6,7 +6,7 @@
 
 MODULE_DIR="$(cd "$(dirname "$0")" && pwd)"
 ID="$(basename "$MODULE_DIR")"
-[ -f "$MODULE_DIR/module.prop" ] || ID="duck-toolbox"
+[ -f "$MODULE_DIR/module.prop" ] || ID="sky-integrity-suite"
 
 KSUWEBUI="io.github.a13e300.ksuwebui"
 WEBUIX="com.dergoogler.mmrl.wx"

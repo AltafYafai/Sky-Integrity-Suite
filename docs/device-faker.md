@@ -193,7 +193,7 @@ cleanup can take longer and reports pending failures.
 
 ## Zygisk integration
 
-Activation state and configuration remain private under `/data/adb/duck-device-faker`.
+Activation state and configuration remain private under `/data/adb/sky-device-faker`.
 Application callbacks must resolve them through the root companion: the zygote
 SELinux domain can be denied access even while the management process reports
 the engine ready and enabled. The companion validates the saved configuration,

@@ -1,1 +1,1 @@
--keep class dev.duck.toolbox.language.** { *; }
+-keep class dev.skyintegrity.language.** { *; }

@@ -1,5 +1,5 @@
 The process-local language component and its Zygisk integration are distributed
-under GPL-3.0-only. The independently written duck-misc management crate and WebUI
+under GPL-3.0-only. The independently written management crates and WebUI
 retain the repository's MIT license. Management exchanges private JSON configuration
 with the component and does not link the native engine.
 

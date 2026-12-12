@@ -135,7 +135,7 @@ def validate():
         require(path)
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"Engine artifact hash mismatch: {name}")
-    elf(MODULE / "bin/duckd", 2, 183)
+    elf(MODULE / "bin/skyd", 2, 183)
     elf(MODULE / "play-integrity/pif-engine", 2, 183)
     require(MODULE / "teesimulator/build.json")
     teesim_manifest = json.loads((MODULE / "teesimulator/build.json").read_text())
@@ -168,7 +168,7 @@ def validate():
         require(MODULE / "licenses/play-integrity" / name)
     check_source_checkout(manifest.get("source_commit"))
     source_url = (
-        "https://github.com/eltavine/Duck-ToolBox/tree/"
+        "https://github.com/AltafYafai/Sky-Integrity-Suite/tree/"
         + manifest["source_commit"] + "/components/play-integrity"
     )
     source_notice = MODULE / "licenses/play-integrity/SOURCE.txt"
@@ -198,7 +198,7 @@ def package_metadata(variant, channel):
     if variant == "lite":
         values.update(
             id=LITE_ID,
-            name="Duck ToolBox Lite",
+            name="Sky Integrity Suite Lite",
             description="Tricky Store manager, RKP workbench and device RKP issuer in one WebUI.",
         )
         lines = [line for line in lines if not line.startswith("updateJson=")]
@@ -215,14 +215,14 @@ def package_metadata(variant, channel):
 
 def package_lite(binary, webroot, archive, metadata, validate_only):
     require(binary)
-    with tempfile.TemporaryDirectory(prefix="duck-lite-") as directory:
+    with tempfile.TemporaryDirectory(prefix="sky-integrity-suite-lite-") as directory:
         module = Path(directory)
         for relative in LITE_SOURCES:
             destination = module / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(MODULE / relative, destination)
-        shutil.copy2(binary, module / "bin/duckd")
-        (module / "bin/duckd").chmod(0o755)
+        shutil.copy2(binary, module / "bin/skyd")
+        (module / "bin/skyd").chmod(0o755)
         shutil.copytree(webroot, module / "webroot", symlinks=True)
         (module / "module.prop").write_text(metadata)
         paths = list(module.rglob("*"))
@@ -253,7 +253,7 @@ def main():
         parser.error("Archive output must be outside the module source directory")
     if args.variant == "lite":
         package_lite(
-            ROOT / (args.binary or "target/lite/duckd"),
+            ROOT / (args.binary or "target/lite/skyd"),
             ROOT / (args.webroot or "target/lite/webroot"),
             archive,
             metadata,
@@ -264,15 +264,15 @@ def main():
         return
     if args.webroot:
         parser.error("--webroot is only supported for Lite")
-    binary = ROOT / (args.binary or "target/aarch64-linux-android/release/duckd")
+    binary = ROOT / (args.binary or "target/aarch64-linux-android/release/skyd")
     require(binary)
-    destination = MODULE / "bin/duckd"
+    destination = MODULE / "bin/skyd"
     if binary.resolve() != destination.resolve():
         shutil.copy2(binary, destination)
     for name in ["README.md", "CHANGELOG.md", "THIRD_PARTY_NOTICES.md"]:
         shutil.copy2(ROOT / name, MODULE / name)
     for binary_path in [
-        MODULE / "bin/duckd",
+        MODULE / "bin/skyd",
         MODULE / "play-integrity/pif-engine",
         MODULE / "teesimulator/daemon",
         MODULE / "teesimulator/stage.sh",

@@ -11,7 +11,7 @@ import { ItemGroup } from "@/components/ui/item"
 import ConfirmDialog from "@/core/components/ConfirmDialog.vue"
 import SectionCard from "@/core/components/SectionCard.vue"
 import { bridge } from "@/core/bridge"
-import { featureManifest } from "@/core/duckd"
+import { featureManifest } from "@/core/skyd"
 import type { FeatureDefinition } from "@/core/features"
 import { availability, contributions, features } from "@/core/features"
 
@@ -42,7 +42,7 @@ function state(feature: FeatureDefinition) {
   return hostAvailable ? availability(feature, manifest.data.value) : "available"
 }
 
-const acknowledged = useSessionStorage<string[]>("duck-toolbox/acknowledged", [])
+const acknowledged = useSessionStorage<string[]>("sky-integrity-suite/acknowledged", [])
 const pending = ref<FeatureDefinition | null>(null)
 const confirmOpen = computed({
   get: () => pending.value !== null,

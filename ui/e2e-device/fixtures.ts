@@ -5,7 +5,7 @@ import { _android, test as base, expect } from "@playwright/test"
 
 /**
  * Drives the WebUI inside the real KernelSU manager on a device prepared by
- * `scripts/device-test.sh`: KernelSU late-loaded, Duck ToolBox and Tricky Store installed,
+ * `scripts/device-test.sh`: KernelSU late-loaded, Sky Integrity Suite and Tricky Store installed,
  * WebView debugging on. Checks read the device's files back through adb.
  */
 const MANAGER = "me.weishu.kernelsu"
@@ -28,8 +28,8 @@ export const test = base.extend<{ device: Device; page: Page }>({
   device: async ({}, use) => {
     const [adb] = await _android.devices()
     if (!adb) throw new Error("no adb device; run scripts/device-test.sh first")
-    const token = process.env.DUCK_KSU_TOKEN
-    if (!token) throw new Error("DUCK_KSU_TOKEN is not set; run scripts/device-test.sh first")
+    const token = process.env.SKY_KSU_TOKEN
+    if (!token) throw new Error("SKY_KSU_TOKEN is not set; run scripts/device-test.sh first")
     const shell = async (command: string) => (await adb.shell(command)).toString("utf8")
     await use({
       adb,
@@ -55,7 +55,7 @@ export const test = base.extend<{ device: Device; page: Page }>({
     await adb.close()
   },
   page: async ({ device }, use) => {
-    await use(await device.openWebUI("duck-toolbox"))
+    await use(await device.openWebUI("sky-integrity-suite"))
   },
 })
 

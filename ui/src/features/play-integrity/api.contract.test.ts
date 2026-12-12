@@ -1,10 +1,10 @@
 // @vitest-environment node
-import { duckd } from "@/core/duckd"
+import { skyd } from "@/core/skyd"
 import { z } from "zod"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
-import { CONTRACT, hasDuckd, installHost } from "@/core/testing/host"
+import { CONTRACT, hasSkyd, installHost } from "@/core/testing/host"
 import type { Host } from "@/core/testing/host"
 import { integrityApi } from "./api"
 import { libraryApi } from "./library-api"
@@ -14,11 +14,11 @@ import { pixelApi } from "./pixel-api"
 const repository = path.resolve(import.meta.dirname, "../../../..")
 const engine =
   process.env.PIF_ENGINE_BIN ?? path.join(repository, "target/pif-engine/debug/pif-engine")
-if (process.env.DUCKD_REQUIRED === "1" && !existsSync(engine))
+if (process.env.SKYD_REQUIRED === "1" && !existsSync(engine))
   throw new Error("contract tests require the independently built pif-engine")
 let host: Host | undefined
 afterEach(() => host?.dispose())
-describe.skipIf(!hasDuckd || !existsSync(engine))(
+describe.skipIf(!hasSkyd || !existsSync(engine))(
   "Play Integrity adapter against the standalone engine",
   CONTRACT,
   () => {
@@ -205,7 +205,7 @@ describe.skipIf(!hasDuckd || !existsSync(engine))(
         },
       })
       const preview = await integrityApi.preview("MODEL=Journal\nSECURITY_PATCH=2026-10-05")
-      const patch = await duckd(["tricky-store", "patch", "preview"], {
+      const patch = await skyd(["tricky-store", "patch", "preview"], {
         input: { patch: "2026-10-05" },
         schema: z.object({ patch: z.string(), revision: z.string() }),
       })
@@ -221,7 +221,7 @@ describe.skipIf(!hasDuckd || !existsSync(engine))(
         integrityApi.applyTransaction(await integrityApi.preview("MODEL=Blocked")),
       ).rejects.toThrow()
       await expect(
-        duckd(["integrity-transaction", "recover"], {
+        skyd(["integrity-transaction", "recover"], {
           input: { confirmed: false },
           schema: z.unknown(),
         }),

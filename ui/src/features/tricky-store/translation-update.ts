@@ -12,7 +12,7 @@ import { pick } from "./translations"
  */
 export const TRANSLATIONS_SOURCE =
   "https://raw.githubusercontent.com/KOWX712/Tricky-Addon-Update-Target-List/main/webui/public/locales"
-const STORAGE_KEY = "duck-toolbox/tricky-addon-translations"
+const STORAGE_KEY = "sky-integrity-suite/tricky-addon-translations"
 
 const downloadSchema = z.object({
   version: z.string().regex(/^\d+$/),

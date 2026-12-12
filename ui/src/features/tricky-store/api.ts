@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { duckd } from "@/core/duckd"
+import { skyd } from "@/core/skyd"
 
 export const modes = ["auto", "generate", "hack"] as const
 export type TargetMode = (typeof modes)[number]
@@ -139,50 +139,50 @@ const keybox = (...args: string[]) => ts("keybox", ...args)
 
 export const trickyStoreApi = {
   patchPreview: (patch: string, partitions?: Record<string, string>) =>
-    duckd(ts("patch", "preview"), { input: { patch, partitions }, schema: patchPreviewSchema }),
+    skyd(ts("patch", "preview"), { input: { patch, partitions }, schema: patchPreviewSchema }),
   patchApply: (preview: z.infer<typeof patchPreviewSchema>) =>
-    duckd(ts("patch", "apply"), {
+    skyd(ts("patch", "apply"), {
       input: preview,
       schema: z.object({ backup: z.string(), restart_required: z.boolean() }),
     }),
   patchRestore: (backup: string) =>
-    duckd(ts("patch", "restore"), {
+    skyd(ts("patch", "restore"), {
       input: { backup },
       schema: z.object({ restored: z.boolean(), restart_required: z.boolean() }),
     }),
-  status: () => duckd(ts("status"), { schema: statusSchema }),
-  save: (request: SaveRequest) => duckd(ts("save"), { input: request, schema: savedSchema }),
+  status: () => skyd(ts("status"), { schema: statusSchema }),
+  save: (request: SaveRequest) => skyd(ts("save"), { input: request, schema: savedSchema }),
 
-  keyboxInstall: (path: string) => duckd(keybox("install", path), { schema: installSchema }),
+  keyboxInstall: (path: string) => skyd(keybox("install", path), { schema: installSchema }),
   keyboxImport: (content: string) =>
-    duckd(keybox("import"), { input: { content }, schema: installSchema }),
-  keyboxAosp: () => duckd(keybox("set-aosp"), { schema: installSchema }),
-  keyboxGenerate: () => duckd(keybox("generate"), { schema: installSchema }),
+    skyd(keybox("import"), { input: { content }, schema: installSchema }),
+  keyboxAosp: () => skyd(keybox("set-aosp"), { schema: installSchema }),
+  keyboxGenerate: () => skyd(keybox("generate"), { schema: installSchema }),
   keyboxFetch: (url: string, decode = "") =>
-    duckd(keybox("fetch", "--url", url, "--decode", decode), { schema: installSchema }),
+    skyd(keybox("fetch", "--url", url, "--decode", decode), { schema: installSchema }),
 
-  providers: () => duckd(keybox("providers", "list"), { schema: providersSchema }),
+  providers: () => skyd(keybox("providers", "list"), { schema: providersSchema }),
   saveProviders: (providers: Provider[]) =>
-    duckd(keybox("providers", "save"), { input: providers, schema: providersSchema }),
-  resetProviders: () => duckd(keybox("providers", "reset"), { schema: providersSchema }),
+    skyd(keybox("providers", "save"), { input: providers, schema: providersSchema }),
+  resetProviders: () => skyd(keybox("providers", "reset"), { schema: providersSchema }),
   importProviders: (path: string) =>
-    duckd(keybox("providers", "import", path), { schema: providersSchema }),
+    skyd(keybox("providers", "import", path), { schema: providersSchema }),
   importProvidersContent: (content: string) =>
-    duckd(keybox("providers", "import-content"), { input: { content }, schema: providersSchema }),
+    skyd(keybox("providers", "import-content"), { input: { content }, schema: providersSchema }),
   exportProviders: () =>
-    duckd(keybox("providers", "export"), { schema: z.object({ path: z.string() }) }),
+    skyd(keybox("providers", "export"), { schema: z.object({ path: z.string() }) }),
 
-  denylist: () => duckd(ts("apps", "denylist"), { schema: packageListSchema }),
-  xposed: () => duckd(ts("apps", "xposed"), { schema: packageListSchema }),
-  unnecessary: () => duckd(ts("apps", "unnecessary", "--refresh"), { schema: packageListSchema }),
+  denylist: () => skyd(ts("apps", "denylist"), { schema: packageListSchema }),
+  xposed: () => skyd(ts("apps", "xposed"), { schema: packageListSchema }),
+  unnecessary: () => skyd(ts("apps", "unnecessary", "--refresh"), { schema: packageListSchema }),
 
   saveProps: (request: {
     prop_handler_enabled: boolean
     boot_hash: string | null
     expected?: Status["props"]
-  }) => duckd(ts("props"), { input: request, schema: propsSchema }),
+  }) => skyd(ts("props"), { input: request, schema: propsSchema }),
 
-  entry: () => duckd(ts("entry", "status"), { schema: entrySchema }),
+  entry: () => skyd(ts("entry", "status"), { schema: entrySchema }),
   setEntry: (enabled: boolean) =>
-    duckd(ts("entry", enabled ? "enable" : "disable"), { schema: entrySchema }),
+    skyd(ts("entry", enabled ? "enable" : "disable"), { schema: entrySchema }),
 }

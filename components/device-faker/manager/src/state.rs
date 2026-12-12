@@ -24,7 +24,7 @@ impl Paths {
     fn discover() -> Result<Self> {
         let root =
             PathBuf::from(std::env::var_os("DEVICE_FAKER_SYSROOT").unwrap_or_else(|| "/".into()));
-        let data = root.join("data/adb/duck-device-faker");
+        let data = root.join("data/adb/sky-device-faker");
         if !root.is_absolute() {
             bail!("sysroot must be absolute");
         }
@@ -113,7 +113,7 @@ fn matches_revision(input: &Value, content: &str) -> Result<()> {
 }
 fn status(paths: &Paths) -> Result<Value> {
     let config = snapshot(&paths.content()?);
-    let installed = paths.module("duck-toolbox");
+    let installed = paths.module("sky-integrity-suite");
     let boot = read(&paths.root.join("proc/sys/kernel/random/boot_id"), 64)
         .ok()
         .flatten();
@@ -133,12 +133,12 @@ fn status(paths: &Paths) -> Result<Value> {
         "enabled": paths.enabled()?, "stop_revision": paths.stop_revision()?,
         "cleanup_pending": paths.file("cleanup-failed").exists() || (!paths.enabled()? && paths.file("density.json").exists()) || (crate::global_marker::path(&paths.root).exists() && !crate::gate::enabled_at(&paths.root)),
         "global_recovery_requires_reboot": crate::global_marker::requires_reboot(&paths.root),
-        "parent_active": paths.active("duck-toolbox"),
+        "parent_active": paths.active("sky-integrity-suite"),
         "startup_ready": crate::gate::startup_ready_at(&paths.root),
         "startup_failed": startup_failed, "startup_error": startup_error,
         "payload_installed": installed.join("zygisk/arm64-v8a.so").is_file(),
-        "payload_active": paths.active("duck-toolbox"),
-        "payload_pending": paths.root.join("data/adb/modules_update/duck-toolbox/module.prop").is_file(),
+        "payload_active": paths.active("sky-integrity-suite"),
+        "payload_pending": paths.root.join("data/adb/modules_update/sky-integrity-suite/module.prop").is_file(),
         "conflict": crate::gate::standalone_conflict_at(&paths.root), "injection_verified": false,
         "legacy_available": paths.root.join("data/adb/device_faker/config/config.toml").is_file(),
         "config": config, "upstream_revision": include_str!("../../UPSTREAM_REVISION").trim(),
@@ -171,7 +171,7 @@ fn blocked_at(paths: &Paths) -> Result<Value> {
 fn ready_at(paths: &Paths) -> Result<Value> {
     let boot = read(&paths.root.join("proc/sys/kernel/random/boot_id"), 64)?
         .context("boot identity unavailable")?;
-    if !paths.active("duck-toolbox") {
+    if !paths.active("sky-integrity-suite") {
         bail!("parent module is not active");
     }
     crate::density::recover(&paths.root, &mut crate::density::AndroidBridge)?;
@@ -187,7 +187,7 @@ fn ready_at(paths: &Paths) -> Result<Value> {
 pub fn boot() -> Result<Value> {
     let paths = Paths::discover()?;
     run_boot(&paths, || {
-        crate::boot::stages(&paths.module("duck-toolbox"))
+        crate::boot::stages(&paths.module("sky-integrity-suite"))
     })
 }
 fn run_boot(paths: &Paths, stages: impl FnOnce() -> Result<()>) -> Result<Value> {
@@ -373,14 +373,14 @@ pub fn request(operation: &str, input: &Value) -> Result<Value> {
                     "Disable standalone Device Faker and reboot first"
                 ));
             }
-            if !paths.active("duck-toolbox")
+            if !paths.active("sky-integrity-suite")
                 || !crate::gate::startup_ready_at(&paths.root)
                 || paths
                     .root
-                    .join("data/adb/modules_update/duck-toolbox/module.prop")
+                    .join("data/adb/modules_update/sky-integrity-suite/module.prop")
                     .is_file()
                 || !paths
-                    .module("duck-toolbox")
+                    .module("sky-integrity-suite")
                     .join("zygisk/arm64-v8a.so")
                     .is_file()
             {

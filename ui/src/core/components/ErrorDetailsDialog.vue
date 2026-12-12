@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { isDuckError } from "@/core/duckd"
+import { isSkyError } from "@/core/skyd"
 import { useCopy } from "@/core/links"
 import { errorDescription, errorDetails, errorTitle } from "@/core/notify"
 
@@ -22,7 +22,7 @@ const copy = useCopy()
 
 const rows = computed(() => {
   const error = errorDetails.error
-  if (!isDuckError(error))
+  if (!isSkyError(error))
     return [{ label: t("core.errors.message"), value: errorDescription(error) }]
   return [
     { label: t("core.errors.command"), value: error.command, mono: true },
@@ -32,7 +32,7 @@ const rows = computed(() => {
 
 const report = computed(() => {
   const error = errorDetails.error
-  if (!isDuckError(error)) return errorDescription(error)
+  if (!isSkyError(error)) return errorDescription(error)
   const details = error.details === undefined ? "" : `\n\n${JSON.stringify(error.details, null, 2)}`
   return `${error.command}: ${error.code}\n${error.message}${details}`
 })

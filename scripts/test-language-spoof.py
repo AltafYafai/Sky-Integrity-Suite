@@ -13,14 +13,14 @@ java_home = Path(re.search(r"java.home = (.+)", properties.stderr)[1].strip())
 platform = "darwin" if (java_home / "include/darwin").is_dir() else "linux"
 vendor = ROOT / "target/play-integrity/vendor"
 
-with tempfile.TemporaryDirectory(prefix="duck-language-") as directory:
+with tempfile.TemporaryDirectory(prefix="sky-language-") as directory:
     root = Path(directory)
     binary = root / "native"
     subprocess.run([
         os.environ.get("CXX", "c++"), "-std=c++23", "-Wall", "-Wextra", "-Werror", "-pthread",
         "-I", str(COMPONENT / "native"), "-I", str(vendor),
         "-I", str(java_home / "include"), "-I", str(java_home / "include" / platform),
-        f'-DDUCK_LANGUAGE_DATA="{root / "data"}"', f'-DDUCK_LANGUAGE_MODULE="{root / "module"}"',
+        f'-DSKY_LANGUAGE_DATA="{root / "data"}"', f'-DSKY_LANGUAGE_MODULE="{root / "module"}"',
         str(COMPONENT / "tests/native.cpp"), str(COMPONENT / "native/config.cpp"),
         str(COMPONENT / "native/companion.cpp"), "-o", str(binary),
     ], check=True)
@@ -44,7 +44,7 @@ extern "C" void *shadowhook_hook_sym_addr(void *, void *, void **);
     property_test = root / "properties"
     subprocess.run([
         os.environ.get("CXX", "c++"), "-std=c++23", "-Wall", "-Wextra", "-Werror",
-        "-Ddlsym=duck_test_dlsym", "-I", str(includes),
+        "-Ddlsym=sky_test_dlsym", "-I", str(includes),
         str(COMPONENT / "tests/properties.cpp"), str(COMPONENT / "native/properties.cpp"),
         "-o", str(property_test),
     ], check=True)
@@ -97,5 +97,5 @@ public class HiddenApiBypass { public static boolean addHiddenApiExemptions(Stri
     sources += list((COMPONENT / "java").rglob("*.java"))
     sources.append(COMPONENT / "tests/PolicyTest.java")
     subprocess.run(["javac", "-d", str(root / "classes"), *map(str, sources)], check=True)
-    subprocess.run(["java", "-ea", "-cp", str(root / "classes"), "dev.duck.toolbox.language.PolicyTest"], check=True, timeout=10)
+    subprocess.run(["java", "-ea", "-cp", str(root / "classes"), "dev.skyintegrity.language.PolicyTest"], check=True, timeout=10)
 print("Language target isolation, bounded transport and Java callback policy passed")

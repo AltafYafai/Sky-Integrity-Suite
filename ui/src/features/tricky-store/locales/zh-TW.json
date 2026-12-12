@@ -116,13 +116,13 @@
     "version": "翻譯包 {version}",
     "help": "協助翻譯",
     "telegram": "Tricky Addon 的 Telegram 頻道",
-    "guide": "Tricky Store 管理功能使用 Tricky Addon 的翻譯。歡迎到 [Crowdin](https://crowdin.com/project/TA_utl) 協助改進；點選「*更新翻譯包*」即可取得最新翻譯，無須更新模組。\n\n其他文字則在 Duck ToolBox 的 `locales/*.json` 檔案中翻譯。如要新增或修正語言，請在 [GitHub]({repository}) 提交 Pull Request。"
+    "guide": "Tricky Store 管理功能使用 Tricky Addon 的翻譯。歡迎到 [Crowdin](https://crowdin.com/project/TA_utl) 協助改進；點選「*更新翻譯包*」即可取得最新翻譯，無須更新模組。\n\n其他文字則在 Sky Integrity Suite 的 `locales/*.json` 檔案中翻譯。如要新增或修正語言，請在 [GitHub]({repository}) 提交 Pull Request。"
   },
   "help": {
     "modes": "模式",
     "modesDescription": "長按已選取的應用程式（或輕觸它的調整按鈕），即可強制使用「生成證書鏈」（`!`）或「修改證書鏈」（`?`）模式，或為它設定專屬策略。僅 Tricky Store 支援此功能。",
     "backends": "支援的模組",
-    "backendsDescription": "Tricky Store（config.ini 與舊版 target.txt）、TEESimulator（config.json）和 OhMyKeymint（injector.toml 與 config.toml）。Duck ToolBox 會以目前啟用模組本身的格式寫入。"
+    "backendsDescription": "Tricky Store（config.ini 與舊版 target.txt）、TEESimulator（config.json）和 OhMyKeymint（injector.toml 與 config.toml）。Sky Integrity Suite 會以目前啟用模組本身的格式寫入。"
   },
   "errors": {
     "no_backend": "未安裝金鑰庫模組",

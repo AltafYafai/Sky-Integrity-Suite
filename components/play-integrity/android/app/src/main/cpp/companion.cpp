@@ -13,7 +13,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #ifndef PIF_MODULE_DIR
-#define PIF_MODULE_DIR "/data/adb/modules/duck-toolbox/play-integrity"
+#define PIF_MODULE_DIR "/data/adb/modules/sky-integrity-suite/play-integrity"
 #endif
 #ifndef PIF_DATA_DIR
 #define PIF_DATA_DIR "/data/adb/play-integrity"

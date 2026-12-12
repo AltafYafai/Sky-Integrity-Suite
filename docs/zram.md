@@ -61,7 +61,7 @@ Implementation references (WebUI/backend feature contract 3):
 
 ## Operation contract
 
-`duckd zram status` returns physical/available memory, global `pswpin`/`pswpout`
+`skyd zram status` returns physical/available memory, global `pswpin`/`pswpout`
 page counts, `/proc/swaps`, ZRAM device identity, algorithm capabilities and memory
 statistics. Compressed data size and allocated physical memory are separate values.
 The compressed/original ratio is absent for an empty device. Page counts use the
@@ -202,10 +202,10 @@ Reproducible checks include:
 ```sh
 cargo test --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo check -p duckd --no-default-features --features zram --locked
-cargo check -p duckd --target aarch64-linux-android --locked
+cargo check -p skyd --no-default-features --features zram --locked
+cargo check -p skyd --target aarch64-linux-android --locked
 cargo xtask line-limit
-cargo build -p duckd --locked
+cargo build -p skyd --locked
 pnpm --dir ui typecheck
 pnpm --dir ui lint
 pnpm --dir ui format:check

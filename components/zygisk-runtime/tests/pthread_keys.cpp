@@ -2,7 +2,7 @@
 #include <cassert>
 #include <pthread.h>
 
-#ifdef DUCK_KEY_FIXTURE
+#ifdef SKY_KEY_FIXTURE
 #include "pthread_keys.hpp"
 
 // Darwin ld has no --wrap. ELF builds exercise the production linker flags.
@@ -41,7 +41,7 @@ extern "C" void prepare_keys(int *count) {
 }
 
 extern "C" void *exercise_resident_key(void *value) {
-    duck::keep_pthread_keys();
+    sky::keep_pthread_keys();
     pthread_key_t resident;
     assert(pthread_key_create(&resident, [](void *count) { ++*static_cast<int *>(count); }) == 0);
     assert(pthread_setspecific(resident, value) == 0);

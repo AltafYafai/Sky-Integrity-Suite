@@ -3,7 +3,7 @@ import { readonly, ref, watchEffect, type Ref } from "vue"
 
 export type ThemePreference = "system" | "light" | "dark"
 
-const preference = useStorage<ThemePreference>("duck-toolbox/theme", "system")
+const preference = useStorage<ThemePreference>("sky-integrity-suite/theme", "system")
 const dark = ref(false)
 
 /** Applies the `dark` class for the whole session, following the preference. */

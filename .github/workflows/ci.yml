@@ -57,8 +57,8 @@ jobs:
       - name: Every feature builds on its own
         run: |
           for feature in tricky-store play-integrity zram system; do
-            echo "::group::duckd with only ${feature}"
-            cargo check --package duckd --no-default-features --features "${feature}"
+            echo "::group::skyd with only ${feature}"
+            cargo check --package skyd --no-default-features --features "${feature}"
             echo "::endgroup::"
           done
 
@@ -192,12 +192,12 @@ jobs:
           export CXX_aarch64_linux_android="${TOOLCHAIN}/${TARGET}${ANDROID_API_LEVEL}-clang++"
           export AR_aarch64_linux_android="${TOOLCHAIN}/llvm-ar"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="${CC_aarch64_linux_android}"
-          cargo build --release --package duckd --target "${TARGET}"
-          install -D -m 0755 "target/${TARGET}/release/duckd" artifact/full/duckd
+          cargo build --release --package skyd --target "${TARGET}"
+          install -D -m 0755 "target/${TARGET}/release/skyd" artifact/full/skyd
       - name: Upload backend binary
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: duckd
+          name: skyd
           path: artifact/
           if-no-files-found: error
 
@@ -245,7 +245,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: Build the host backend
         run: |
-          cargo build --package duckd
+          cargo build --package skyd
           cargo build --locked --manifest-path components/play-integrity/Cargo.toml --target-dir target/pif-engine
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
         with:
@@ -257,12 +257,12 @@ jobs:
           cache-dependency-path: ui/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: ui
-      # Every WebUI API call runs through duckctl.sh and duckd and is parsed with the
+      # Every WebUI API call runs through skyctl.sh and skyd and is parsed with the
       # feature's zod schemas, so a changed backend shape fails here.
       - name: Contract tests
         working-directory: ui
         env:
-          DUCKD_REQUIRED: "1"
+          SKYD_REQUIRED: "1"
         run: pnpm test:contract
 
   e2e:
@@ -344,7 +344,7 @@ jobs:
       - name: Download backend binary
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: duckd
+          name: skyd
           path: artifact/bin
       - name: Download WebUI bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -383,7 +383,7 @@ jobs:
             # Canary builds count commits, so every push is newer than the one before.
             version="${version} (${code}-canary)"
           fi
-          full="$(python3 scripts/package-module.py --binary artifact/bin/full/duckd --channel "${RELEASE_CHANNEL}" --output-dir dist/full)"
+          full="$(python3 scripts/package-module.py --binary artifact/bin/full/skyd --channel "${RELEASE_CHANNEL}" --output-dir dist/full)"
           name="${full##*/}"
           name="${name%.zip}"
           {

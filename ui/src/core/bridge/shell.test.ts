@@ -14,7 +14,7 @@ describe("shellQuote", () => {
 
 describe("heredoc", () => {
   it("never uses a delimiter that occurs in the payload", () => {
-    const input = "DUCK_EOF_ABC\nline"
+    const input = "SKY_EOF_ABC\nline"
     const script = heredoc("cat", input)
     const marker = /<<'([A-Z0-9_]+)'/.exec(script)![1]!
     expect(input.includes(marker)).toBe(false)

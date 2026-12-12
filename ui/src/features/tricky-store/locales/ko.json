@@ -116,13 +116,13 @@
     "version": "번들 {version}",
     "help": "번역 참여",
     "telegram": "Tricky Addon Telegram 채널",
-    "guide": "Tricky Store 관리 기능은 Tricky Addon의 번역을 사용합니다. [Crowdin](https://crowdin.com/project/TA_utl)에서 번역을 개선할 수 있으며, *번역 번들 업데이트*를 누르면 모듈을 업데이트하지 않아도 최신 번역을 가져옵니다.\n\n그 밖의 텍스트는 Duck ToolBox의 `locales/*.json` 파일에서 번역합니다. 언어를 추가하거나 수정하려면 [GitHub]({repository})에 풀 리퀘스트를 보내 주세요."
+    "guide": "Tricky Store 관리 기능은 Tricky Addon의 번역을 사용합니다. [Crowdin](https://crowdin.com/project/TA_utl)에서 번역을 개선할 수 있으며, *번역 번들 업데이트*를 누르면 모듈을 업데이트하지 않아도 최신 번역을 가져옵니다.\n\n그 밖의 텍스트는 Sky Integrity Suite의 `locales/*.json` 파일에서 번역합니다. 언어를 추가하거나 수정하려면 [GitHub]({repository})에 풀 리퀘스트를 보내 주세요."
   },
   "help": {
     "modes": "모드",
     "modesDescription": "선택한 앱을 길게 누르거나 해당 앱의 조정 버튼을 탭하면 인증서 생성(`!`) 또는 리프 해킹(`?`)을 강제하거나 앱별 정책을 지정할 수 있습니다. 이 기능은 Tricky Store에서만 지원됩니다.",
     "backends": "지원되는 모듈",
-    "backendsDescription": "Tricky Store(config.ini 및 구버전 target.txt), TEESimulator(config.json), OhMyKeymint(injector.toml 및 config.toml)를 지원합니다. Duck ToolBox는 활성화된 모듈 고유의 형식으로 기록합니다."
+    "backendsDescription": "Tricky Store(config.ini 및 구버전 target.txt), TEESimulator(config.json), OhMyKeymint(injector.toml 및 config.toml)를 지원합니다. Sky Integrity Suite는 활성화된 모듈 고유의 형식으로 기록합니다."
   },
   "errors": {
     "no_backend": "설치된 키 저장소 모듈 없음",

@@ -1,0 +1,22 @@
+[package]
+name = "sky-platform"
+description = "Android and root-manager adapters (props, packages, modules, network) for Sky Integrity Suite"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+sky-core.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+serde.workspace = true
+webpki-roots.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

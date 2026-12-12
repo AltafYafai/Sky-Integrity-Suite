@@ -116,13 +116,13 @@
     "version": "版本 {version}",
     "help": "帮助翻译",
     "telegram": "Tricky Addon 的 Telegram 频道",
-    "guide": "Tricky Store 管理器使用 Tricky Addon 的翻译。可以在 [Crowdin](https://crowdin.com/project/TA_utl) 上改进它们；点击“更新翻译”即可在不更新模块的情况下获取最新翻译。\n\n其余文字在 Duck ToolBox 的 `locales/*.json` 文件中翻译。欢迎在 [GitHub]({repository}) 提交 Pull Request 来新增或修正语言。"
+    "guide": "Tricky Store 管理器使用 Tricky Addon 的翻译。可以在 [Crowdin](https://crowdin.com/project/TA_utl) 上改进它们；点击“更新翻译”即可在不更新模块的情况下获取最新翻译。\n\n其余文字在 Sky Integrity Suite 的 `locales/*.json` 文件中翻译。欢迎在 [GitHub]({repository}) 提交 Pull Request 来新增或修正语言。"
   },
   "help": {
     "modes": "模式",
     "modesDescription": "长按已选中的应用（或点它的调整按钮），可为其强制证书生成（`!`）或叶子证书修补（`?`），或设置单独的策略。仅 Tricky Store 支持。",
     "backends": "支持的模块",
-    "backendsDescription": "Tricky Store（config.ini 与旧版 target.txt）、TEESimulator（config.json）和 OhMyKeymint（injector.toml 与 config.toml）。Duck ToolBox 按当前模块自己的格式写入。"
+    "backendsDescription": "Tricky Store（config.ini 与旧版 target.txt）、TEESimulator（config.json）和 OhMyKeymint（injector.toml 与 config.toml）。Sky Integrity Suite 按当前模块自己的格式写入。"
   },
   "errors": {
     "no_backend": "未安装密钥库模块",

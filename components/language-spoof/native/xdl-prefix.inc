@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Adapted from xDL's xdl_dsym: prefix matching for LSPlant's ART symbol resolver.
 // Included in the pinned xdl.c so ELF loading and address resolution stay in xDL.
-void *duck_xdl_dsym_prefix(void *handle, const char *prefix) {
+void *sky_xdl_dsym_prefix(void *handle, const char *prefix) {
     if (!handle || !prefix || !*prefix) return NULL;
     xdl_t *self = (xdl_t *)handle;
     xdl_ensure_symtab_loaded(self);

@@ -179,7 +179,7 @@ test.describe("keybox", () => {
         mimeType: "application/xml",
         buffer: Buffer.from(
           readFileSync(
-            new URL("../../crates/duck-tricky-store/assets/aosp-keybox.xml", import.meta.url),
+            new URL("../../crates/sky-tricky-store/assets/aosp-keybox.xml", import.meta.url),
             "utf8",
           ).replace(/\s*<Key algorithm="rsa">[\s\S]*?<\/Key>/, ""),
         ),

@@ -6,7 +6,7 @@
 [ "$(getprop sys.boot_completed)" = "1" ] || exit 1
 
 MODPATH=${0%/*}
-DUCKCTL="$MODPATH/bin/duckctl.sh"
+SKYCTL="$MODPATH/bin/skyctl.sh"
 TSPA_DIR="/data/adb/modules/tsupport-advance"
 TSPA_FLAG="/storage/emulated/0/stop-tspa-auto-target"
 
@@ -17,9 +17,9 @@ if [ -x "$MODPATH/play-integrity/pif-engine" ]; then
     || sh "$MODPATH/prop.sh" --fallback || true
 fi
 
-"$DUCKCTL" tricky-store entry apply >/dev/null 2>&1 || true
-"$DUCKCTL" tricky-store auto-apply >/dev/null 2>&1 || true
-"$DUCKCTL" describe >/dev/null 2>&1 || true
+"$SKYCTL" tricky-store entry apply >/dev/null 2>&1 || true
+"$SKYCTL" tricky-store auto-apply >/dev/null 2>&1 || true
+"$SKYCTL" describe >/dev/null 2>&1 || true
 
 if [ -f "$MODPATH/boot-system.sh" ]; then
   # shellcheck source=boot-system.sh
@@ -45,14 +45,14 @@ install_bundled_module() {
         false
       fi
     ) && {
-      mkdir -p /data/adb/duck-toolbox
+      mkdir -p /data/adb/sky-integrity-suite
       printf '%s\n' "$new_hash" > "$stamp_path"
     } || true
   fi
 }
 
-install_bundled_module "$MODPATH/zygisk-next/zygisk-next.zip" "/data/adb/duck-toolbox/zygisk-next.sha256" "zygisksu"
-install_bundled_module "$MODPATH/hma-oss/hma-oss-zygisk.zip" "/data/adb/duck-toolbox/hma-oss.sha256" "hma_oss_zygisk"
+install_bundled_module "$MODPATH/zygisk-next/zygisk-next.zip" "/data/adb/sky-integrity-suite/zygisk-next.sha256" "zygisksu"
+install_bundled_module "$MODPATH/hma-oss/hma-oss-zygisk.zip" "/data/adb/sky-integrity-suite/hma-oss.sha256" "hma_oss_zygisk"
 
 # TSupport-Advance rewrites the target list on its own unless this flag exists (as Tricky
 # Addon does). Shared storage appears only after the user unlocks the device.

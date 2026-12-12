@@ -3,8 +3,8 @@
 
 # shellcheck source=identity.sh
 . "$MODPATH/identity.sh" || return 1
-MODULE_ID=$(duck_module_id "$MODPATH") || return 1
-DATA_ROOT="${DUCK_TOOLBOX_DATA_ROOT:-/data/adb/$MODULE_ID}"
+MODULE_ID=$(sky_module_id "$MODPATH") || return 1
+DATA_ROOT="${SKY_INTEGRITY_SUITE_DATA_ROOT:-/data/adb/$MODULE_ID}"
 VAR_DIR="$DATA_ROOT/var"
 
 dir_has_entries() {
@@ -60,7 +60,7 @@ maybe_migrate_legacy_var() {
 
     copy_file_if_missing "$source_var/profile.toml" "$VAR_DIR/profile.toml"
     copy_file_if_missing "$source_var/profile.secrets.toml" "$VAR_DIR/profile.secrets.toml"
-    copy_file_if_missing "$source_var/logs/duckd.log" "$VAR_DIR/logs/duckd.log"
+    copy_file_if_missing "$source_var/logs/skyd.log" "$VAR_DIR/logs/skyd.log"
 
     if dir_has_entries "$source_var/outputs" && ! dir_has_entries "$VAR_DIR/outputs"; then
       copy_tree_contents "$source_var/outputs" "$VAR_DIR/outputs"
@@ -74,7 +74,7 @@ repair_runtime() {
   prepare_data_root
   maybe_migrate_legacy_var
 
-  for binary in "$MODPATH/bin/duckctl.sh" "$MODPATH/bin/duckd"; do
+  for binary in "$MODPATH/bin/skyctl.sh" "$MODPATH/bin/skyd"; do
     [ -f "$binary" ] && chmod 0755 "$binary"
   done
   chown -R 0:0 "$DATA_ROOT" 2>/dev/null

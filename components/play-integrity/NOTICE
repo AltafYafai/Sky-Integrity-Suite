@@ -21,7 +21,7 @@ Named configuration snapshots and manual test observations use bounded private
 storage. Read-only system/configuration comparison never infers runtime values or
 server verdicts. Snapshot selection always produces a fresh application preview.
 
-Modified 2026-10-30: the component is built only into Duck ToolBox's composite
+Modified 2026-10-30: the component is built only into Sky Integrity Suite's composite
 Zygisk payload. Pixel archive downloads use an immutable source revision,
 validated identity and partition patch dates, with source metadata in snapshots.
 Late OEM property updates require boot completion. Existing CLI, injection,
@@ -59,7 +59,7 @@ Dependencies retain their own licenses:
 - libc++: LLVM contributors, Apache-2.0 WITH LLVM-exception (and included notices).
 - Rust dependencies: their original licenses, recorded in Cargo.lock and vendored source.
 
-The separately running Duck ToolBox management program and its independently
+The separately running Sky Integrity Suite management program and its independently
 written WebUI adapter retain MIT licensing. This notice does not relicense the
 engine, its derivatives or third-party dependencies as MIT.
 The archive's build-play-integrity.py and test-play-integrity-*.py build materials

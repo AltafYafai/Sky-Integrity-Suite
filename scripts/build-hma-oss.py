@@ -18,7 +18,7 @@ def digest(path):
 
 
 def download(url, dest):
-    request = urllib.request.Request(url, headers={"User-Agent": "Duck-ToolBox"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Sky-Integrity-Suite"})
     with urllib.request.urlopen(request, timeout=120) as response, dest.open("wb") as out:
         shutil.copyfileobj(response, out)
 

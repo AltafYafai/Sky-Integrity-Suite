@@ -6,7 +6,7 @@ use std::{
 };
 
 pub fn path(root: &Path) -> PathBuf {
-    root.join("data/adb/duck-device-faker/global-active")
+    root.join("data/adb/sky-device-faker/global-active")
 }
 #[derive(Debug)]
 struct Owner {

@@ -77,8 +77,8 @@ def notices(payload, source, commit):
                     shutil.copy2(path, target)
     (destination / "SOURCE.txt").write_text(
         f"Corresponding GPLv3 source and adaptations (Git commit {commit}):\n"
-        f"https://github.com/eltavine/Duck-ToolBox/tree/{commit}/components/device-faker\n"
-        f"Build script: https://github.com/eltavine/Duck-ToolBox/blob/{commit}/scripts/build-device-faker.py\n"
+        f"https://github.com/AltafYafai/Sky-Integrity-Suite/tree/{commit}/components/device-faker\n"
+        f"Build script: https://github.com/AltafYafai/Sky-Integrity-Suite/blob/{commit}/scripts/build-device-faker.py\n"
         "All engine source is included in this repository. Run the build script.\n"
     )
     return sorted(missing)
@@ -123,8 +123,8 @@ def main():
     payload.mkdir(parents=True)
     static = TARGET / "libdevicefaker.a"
     objcopy = toolchain / ("llvm-objcopy.exe" if os.name == "nt" else "llvm-objcopy")
-    run(objcopy, "--redefine-sym", "zygisk_module_entry=duck_faker_module_entry",
-        "--redefine-sym", "zygisk_companion_entry=duck_faker_companion",
+    run(objcopy, "--redefine-sym", "zygisk_module_entry=sky_faker_module_entry",
+        "--redefine-sym", "zygisk_companion_entry=sky_faker_companion",
         TARGET / "native/aarch64-linux-android/release/libzygisk.a", static)
     shutil.copy2(ROOT / "target/device-faker-manager/aarch64-linux-android/release/device-faker-engine", payload / "device-faker-engine")
     (payload / "device-faker-engine").chmod(0o755)

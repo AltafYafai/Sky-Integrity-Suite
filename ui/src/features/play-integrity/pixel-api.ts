@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { duckd } from "@/core/duckd"
+import { skyd } from "@/core/skyd"
 import { previewSchema } from "./api"
 export const pixelCatalogSchema = z.object({
   device: z.string(),
@@ -18,16 +18,16 @@ export const pixelCatalogSchema = z.object({
 })
 export const pixelApi = {
   devices: () =>
-    duckd(["play-integrity", "pixel-devices"], {
+    skyd(["play-integrity", "pixel-devices"], {
       schema: z.object({
         default: z.string(),
         devices: z.array(z.object({ id: z.string(), name: z.string() })),
       }),
     }),
   builds: (device: string) =>
-    duckd(["play-integrity", "pixel-builds"], { input: { device }, schema: pixelCatalogSchema }),
+    skyd(["play-integrity", "pixel-builds"], { input: { device }, schema: pixelCatalogSchema }),
   preview: (device: string, build: string, incremental?: string) =>
-    duckd(["play-integrity", "pixel-preview"], {
+    skyd(["play-integrity", "pixel-preview"], {
       input: { device, build, incremental },
       schema: previewSchema,
     }),

@@ -1,7 +1,7 @@
 /**
- * Runs the WebUI's real API functions against the real `duckd` binary: commands go through
- * the bridge, the module's `duckctl.sh` wrapper and the binary, exactly as on a device.
- * The device is a temporary sysroot (`DUCK_TOOLBOX_SYSROOT`) plus stand-ins for the
+ * Runs the WebUI's real API functions against the real `skyd` binary: commands go through
+ * the bridge, the module's `skyctl.sh` wrapper and the binary, exactly as on a device.
+ * The device is a temporary sysroot (`SKY_INTEGRITY_SUITE_SYSROOT`) plus stand-ins for the
  * `getprop` and `pm` tools. Test-only; never imported by application code.
  */
 import { spawn } from "node:child_process"
@@ -25,13 +25,13 @@ import { setBridge } from "@/core/bridge"
 
 const repository = path.resolve(import.meta.dirname, "../../../..")
 
-/** `DUCKD_BIN`, or the host debug build (`cargo build -p duckd`). */
-export const duckdBinary = process.env.DUCKD_BIN ?? path.join(repository, "target/debug/duckd")
-export const hasDuckd = existsSync(duckdBinary)
+/** `SKYD_BIN`, or the host debug build (`cargo build -p skyd`). */
+export const skydBinary = process.env.SKYD_BIN ?? path.join(repository, "target/debug/skyd")
+export const hasSkyd = existsSync(skydBinary)
 /** Each call spawns the wrapper and a debug build, which also generates RSA keys. */
 export const CONTRACT = { timeout: 120_000 }
-if (process.env.DUCKD_REQUIRED === "1" && !hasDuckd) {
-  throw new Error(`contract tests need the duckd binary at ${duckdBinary}`)
+if (process.env.SKYD_REQUIRED === "1" && !hasSkyd) {
+  throw new Error(`contract tests need the skyd binary at ${skydBinary}`)
 }
 
 export interface Device {
@@ -87,7 +87,7 @@ function write(file: string, contents: string, mode?: number) {
 }
 
 export function installHost(device: Device = {}): Host {
-  const base = mkdtempSync(path.join(tmpdir(), "duck-contract-"))
+  const base = mkdtempSync(path.join(tmpdir(), "sky-contract-"))
   const module = path.join(base, "module")
   const sysroot = path.join(base, "sys")
   const tools = path.join(base, "tools")
@@ -95,9 +95,9 @@ export function installHost(device: Device = {}): Host {
   mkdirSync(path.join(module, "bin"), { recursive: true })
   mkdirSync(path.join(module, "webroot"), { recursive: true })
   // The wrapper as shipped, except for the interpreter: hosts have no /system/bin/sh.
-  const wrapper = readFileSync(path.join(repository, "module/bin/duckctl.sh"), "utf8")
+  const wrapper = readFileSync(path.join(repository, "module/bin/skyctl.sh"), "utf8")
   write(
-    path.join(module, "bin/duckctl.sh"),
+    path.join(module, "bin/skyctl.sh"),
     wrapper.replace(/^#!\/system\/bin\/sh/, "#!/bin/sh"),
     0o755,
   )
@@ -106,7 +106,7 @@ export function installHost(device: Device = {}): Host {
   } else {
     write(path.join(module, "module.prop"), device.moduleProp)
   }
-  symlinkSync(duckdBinary, path.join(module, "bin/duckd"))
+  symlinkSync(skydBinary, path.join(module, "bin/skyd"))
   const engine =
     process.env.PIF_ENGINE_BIN ?? path.join(repository, "target/pif-engine/debug/pif-engine")
   if (existsSync(engine)) {
@@ -136,12 +136,12 @@ export function installHost(device: Device = {}): Host {
   const env = {
     ...process.env,
     PATH: `${tools}:${process.env.PATH ?? ""}`,
-    DUCK_TOOLBOX_SYSROOT: sysroot,
-    DUCK_TOOLBOX_BUSYBOX_REEXEC: "1",
+    SKY_INTEGRITY_SUITE_SYSROOT: sysroot,
+    SKY_INTEGRITY_SUITE_BUSYBOX_REEXEC: "1",
   }
   setBridge({
     available: true,
-    // Asynchronous, so a server started by the same test keeps answering duckd.
+    // Asynchronous, so a server started by the same test keeps answering skyd.
     exec: (command) =>
       new Promise((resolve) => {
         const child = spawn("sh", ["-c", command], { env, timeout: 120_000 })
@@ -152,7 +152,7 @@ export function installHost(device: Device = {}): Host {
         child.on("close", (code) => resolve({ errno: code ?? 1, stdout, stderr }))
       }),
     toast: () => undefined,
-    hostModule: () => ({ id: "duck-toolbox", dir: module }),
+    hostModule: () => ({ id: "sky-integrity-suite", dir: module }),
     listPackages: async () => [],
     packagesInfo: async () => [],
     iconUrl: () => null,

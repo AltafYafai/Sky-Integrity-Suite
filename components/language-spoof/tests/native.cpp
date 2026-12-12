@@ -8,7 +8,7 @@
 #include <thread>
 #include <unistd.h>
 
-using namespace duck::language;
+using namespace sky::language;
 static void put(const std::string &name, const std::string &text) {
     std::filesystem::create_directories(std::filesystem::path(name).parent_path());
     std::ofstream(name) << text;

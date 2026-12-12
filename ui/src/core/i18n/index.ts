@@ -27,7 +27,7 @@ export const i18n = createI18n<false, I18nOptions & { legacy: false; locale: str
   fallbackWarn: false,
 })
 
-const preference = useStorage("duck-toolbox/locale", SYSTEM)
+const preference = useStorage("sky-integrity-suite/locale", SYSTEM)
 
 function localeOf(path: string): string {
   return path

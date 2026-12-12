@@ -64,7 +64,7 @@ def read_payload(directory, commit, module_id=FULL_ID):
         raise ValueError("ZIP module metadata does not match the release record")
     document = json.loads((directory / record["sbom"]).read_text())
     module = next(
-        p for p in document["packages"] if p["SPDXID"] == "SPDXRef-Duck-ToolBox-Module"
+        p for p in document["packages"] if p["SPDXID"] == "SPDXRef-Sky-Integrity-Suite-Module"
     )
     if (
         module["name"] != module_id
@@ -183,7 +183,7 @@ def publish(root, directory, bundles, channel, repository, commit):
     checksums = directory / "SHA256SUMS"
     checksums.write_text("".join(f"{digest(path)}  {path.name}\n" for path in assets))
     assets.append(checksums)
-    with tempfile.TemporaryDirectory(prefix="duck-release-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="sky-release-") as temporary:
         body = Path(temporary) / "notes.md"
         body.write_text(notes(root, records, repository, commit, channel))
         # Assets are attached while draft, before immutable-release publication locks them.

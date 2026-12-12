@@ -4,7 +4,7 @@ fn fixture() -> (tempfile::TempDir, Paths) {
     let root = tempfile::tempdir().unwrap();
     let paths = Paths {
         root: root.path().into(),
-        data: root.path().join("data/adb/duck-device-faker"),
+        data: root.path().join("data/adb/sky-device-faker"),
     };
     (root, paths)
 }
@@ -138,8 +138,8 @@ fn boot_fixture() -> (tempfile::TempDir, Paths) {
     )
     .unwrap();
     write(
-        &paths.module("duck-toolbox").join("module.prop"),
-        "id=duck-toolbox",
+        &paths.module("sky-integrity-suite").join("module.prop"),
+        "id=sky-integrity-suite",
     )
     .unwrap();
     (root, paths)
@@ -257,7 +257,7 @@ fn a_new_boot_clears_only_the_previous_boot_global_failure_marker() {
 fn boot_adapter_runs_legacy_then_integrity_then_fallback_before_readiness() {
     use std::os::unix::fs::PermissionsExt;
     let (_root, paths) = boot_fixture();
-    let module = paths.module("duck-toolbox");
+    let module = paths.module("sky-integrity-suite");
     write(
         &module.join("prop.sh"),
         "printf 'prop %s\\n' \"$*\" >> \"${0%/*}/order\"\n",
@@ -294,7 +294,7 @@ fn boot_adapter_runs_legacy_then_integrity_then_fallback_before_readiness() {
 fn slow_integrity_boot_finishes_before_readiness_without_premature_fallback() {
     use std::os::unix::fs::PermissionsExt;
     let (_root, paths) = boot_fixture();
-    let module = paths.module("duck-toolbox");
+    let module = paths.module("sky-integrity-suite");
     write(
         &module.join("prop.sh"),
         "printf 'prop %s\\n' \"$*\" >> \"${0%/*}/order\"\n",

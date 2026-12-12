@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" type="image/svg+xml" href="./duck-logo.svg" />
-    <title>Duck ToolBox</title>
+    <link rel="icon" type="image/svg+xml" href="./sky-logo.svg" />
+    <title>Sky Integrity Suite</title>
     <script>
       // The KernelSU manager serves its safe-area insets from /internal/insets.css
       // (manager/app/.../webui/SuFilePathHandler.java), and requesting it also turns on
@@ -27,12 +27,12 @@
         var UPDATE_URL = "https://play.google.com/store/apps/details?id=com.google.android.webview"
         var match = /Chrome\/(\d+)/.exec(navigator.userAgent)
         if (!match || Number(match[1]) >= MIN_CHROME) return
-        window.__duckBlocked = true
+        window.__skyBlocked = true
         var root = document.getElementById("app")
         root.innerHTML =
           '<div style="font-family:sans-serif;padding:32px 24px;text-align:center;line-height:1.5">' +
           "<h2>Android System WebView " + match[1] + " is too old</h2>" +
-          "<p>Duck ToolBox needs WebView " + MIN_CHROME + " or newer.<br>WebView 版本过低，请升级到 " +
+          "<p>Sky Integrity Suite needs WebView " + MIN_CHROME + " or newer.<br>WebView 版本过低，请升级到 " +
           MIN_CHROME + " 或更高版本。</p>" +
           '<button id="update-webview" style="padding:10px 20px;font-size:16px">Update WebView</button></div>'
         document.getElementById("update-webview").onclick = function () {

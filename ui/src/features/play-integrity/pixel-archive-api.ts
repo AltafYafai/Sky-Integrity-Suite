@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { duckd } from "@/core/duckd"
+import { skyd } from "@/core/skyd"
 import { previewSchema } from "./api"
 
 export const archiveChannelSchema = z.enum(["release", "beta", "canary"])
@@ -29,11 +29,11 @@ export const archiveCatalogSchema = z.object({
 export type ArchiveCatalog = z.infer<typeof archiveCatalogSchema>
 export const pixelArchiveApi = {
   catalog: () =>
-    duckd(["play-integrity", "pixel-archive-catalog"], { schema: archiveCatalogSchema }),
+    skyd(["play-integrity", "pixel-archive-catalog"], { schema: archiveCatalogSchema }),
   preview: (catalog: ArchiveCatalog, device: string, channel: ArchiveChannel) => {
     const build = catalog.devices[device]?.channels[channel]
     if (!build) throw new Error("Select an available Pixel archive build")
-    return duckd(["play-integrity", "pixel-archive-preview"], {
+    return skyd(["play-integrity", "pixel-archive-preview"], {
       input: {
         source_revision: catalog.source_revision,
         device,

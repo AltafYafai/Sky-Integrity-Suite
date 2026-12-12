@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace duck::language {
+namespace sky::language {
 struct Target {
     unsigned uid = 0;
     std::string package;

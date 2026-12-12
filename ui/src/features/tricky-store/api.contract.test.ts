@@ -5,13 +5,13 @@ import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 
 import type { Device, Host, Server } from "@/core/testing/host"
-import { CONTRACT, hasDuckd, installHost, serve } from "@/core/testing/host"
+import { CONTRACT, hasSkyd, installHost, serve } from "@/core/testing/host"
 
 import { trickyStoreApi } from "./api"
 import { draftFromStatus, select, toSaveRequest } from "./selection"
 
 const AOSP_KEYBOX = readFileSync(
-  path.resolve(import.meta.dirname, "../../../../crates/duck-tricky-store/assets/aosp-keybox.xml"),
+  path.resolve(import.meta.dirname, "../../../../crates/sky-tricky-store/assets/aosp-keybox.xml"),
   "utf8",
 )
 
@@ -65,7 +65,7 @@ afterEach(async () => {
   server = undefined
 })
 
-describe.skipIf(!hasDuckd)("Tricky Store API against the real duckd", CONTRACT, () => {
+describe.skipIf(!hasSkyd)("Tricky Store API against the real skyd", CONTRACT, () => {
   describe.each(Object.entries(backends))("%s", (backend, device) => {
     it("reads status and saves a changed target list", async () => {
       host = installHost({ ...device, ...packages })

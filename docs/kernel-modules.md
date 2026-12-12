@@ -161,14 +161,14 @@ the active tab because mutations can disable or remove the initiating control.
 From the repository root:
 
 ```sh
-cargo test -p duck-kernel-modules --locked
+cargo test -p sky-kernel-modules --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo check -p duck-kernel-modules --locked --target aarch64-linux-android
-cargo check -p duckd --locked --no-default-features --features kernel-modules
+cargo check -p sky-kernel-modules --locked --target aarch64-linux-android
+cargo check -p skyd --locked --no-default-features --features kernel-modules
 cargo xtask line-limit
 ```
 
-From `ui/`, after building the host `duckd` binary:
+From `ui/`, after building the host `skyd` binary:
 
 ```sh
 pnpm test

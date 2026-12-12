@@ -3,7 +3,7 @@
 #include "zygisk.hpp"
 #include <unistd.h>
 
-namespace duck::language {
+namespace sky::language {
 class Module : public zygisk::ModuleBase {
     zygisk::Api *api = nullptr;
     JNIEnv *env = nullptr;
@@ -37,7 +37,7 @@ public:
     void preServerSpecialize(zygisk::ServerSpecializeArgs *) override { unload(); }
 };
 }
-extern "C" void duck_language_module_entry(zygisk::internal::api_table *table, JNIEnv *env) {
-    zygisk::internal::entry_impl<duck::language::Module>(table, env);
+extern "C" void sky_language_module_entry(zygisk::internal::api_table *table, JNIEnv *env) {
+    zygisk::internal::entry_impl<sky::language::Module>(table, env);
 }
-extern "C" void duck_language_companion(int fd) { duck::language::companion(fd); }
+extern "C" void sky_language_companion(int fd) { sky::language::companion(fd); }

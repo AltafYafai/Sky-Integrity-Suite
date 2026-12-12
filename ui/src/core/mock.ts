@@ -23,7 +23,7 @@ export interface MockModule {
   feature?: { id: string; contract: number }
 }
 
-/** A failure the mock reports as an error envelope, like a real `duckd` error code. */
+/** A failure the mock reports as an error envelope, like a real `skyd` error code. */
 export class MockFailure extends Error {
   readonly code: string
   readonly details: unknown

@@ -1,11 +1,11 @@
 #!/system/bin/sh
-# Runs when the root manager removes the module (not on updates). Removes everything Duck
-# ToolBox created, as Tricky Addon's uninstall does, including saved RKP key material.
+# Runs when the root manager removes the module (not on updates). Removes everything Sky
+# Integrity Suite created, as Tricky Addon's uninstall does, including saved RKP key material.
 
 MODDIR=${0%/*}
 # shellcheck source=identity.sh
 . "$MODDIR/identity.sh" || exit 1
-MODULE_ID=$(duck_module_id "$MODDIR") || exit 1
+MODULE_ID=$(sky_module_id "$MODDIR") || exit 1
 DATA_ROOT="/data/adb/$MODULE_ID"
 
 if [ -x "$MODDIR/play-integrity/pif-engine" ]; then
@@ -17,7 +17,7 @@ if [ -x "$MODDIR/teesimulator/stage.sh" ]; then
 fi
 
 # Entry links in keystore modules; the shell fallback covers a missing or broken binary.
-"$MODDIR/bin/duckctl.sh" tricky-store entry remove >/dev/null 2>&1
+"$MODDIR/bin/skyctl.sh" tricky-store entry remove >/dev/null 2>&1
 for module in tricky_store oh_my_keymint teesim; do
   for name in webroot action.sh; do
     link="/data/adb/modules/$module/$name"

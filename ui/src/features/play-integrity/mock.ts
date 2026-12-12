@@ -340,7 +340,7 @@ const mock: MockModule = {
     },
     "integrity-transaction.status": () => ({
       pending: interrupted,
-      journal_path: "/data/adb/duck-toolbox/var/integrity-transaction/journal.json",
+      journal_path: "/data/adb/sky-integrity-suite/var/integrity-transaction/journal.json",
       journal: null,
     }),
     "integrity-transaction.recover": () => {
