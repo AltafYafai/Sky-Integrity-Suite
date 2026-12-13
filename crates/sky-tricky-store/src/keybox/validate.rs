@@ -89,7 +89,7 @@ fn root_kind(pems: &[String]) -> String {
     let Some(pem) = pems.last() else {
         return "unknown".to_string();
     };
-    let Ok(cert) = Certificate::from_pem(&dedent_pem(pem)) else {
+    let Ok(cert) = Certificate::from_pem(dedent_pem(pem)) else {
         return "unknown".to_string();
     };
     let subject = cert.tbs_certificate().subject().to_string();
@@ -104,7 +104,7 @@ fn root_kind(pems: &[String]) -> String {
 
 fn attestation_level(pem: &str) -> String {
     use x509_cert::{Certificate, der::DecodePem};
-    let Ok(cert) = Certificate::from_pem(&dedent_pem(pem)) else {
+    let Ok(cert) = Certificate::from_pem(dedent_pem(pem)) else {
         return "unknown".to_string();
     };
     let Some(extensions) = cert.tbs_certificate().extensions() else {
