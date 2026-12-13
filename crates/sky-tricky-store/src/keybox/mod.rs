@@ -83,6 +83,9 @@ pub fn install(ctx: &Context, content: &str, source: &str) -> Result<KeyboxInsta
         set_mode(&host_path, 0o644);
     }
     ensure_core_targets(adapter.as_ref(), &ctx.sysroot);
+    if detection.backend == Backend::TeeSimulator {
+        ensure_generation_mode(&ctx.sysroot, &summary);
+    }
 
     Ok(KeyboxInstallData {
         backend: detection.backend,
@@ -118,6 +121,61 @@ fn ensure_core_targets(adapter: &dyn crate::adapters::ConfigAdapter, sysroot: &S
     if changed {
         let _ = adapter.write(sysroot, &config);
     }
+}
+
+/// TEESimulator patch mode re-signs the real device attestation, so
+/// on an unlocked bootloader STRONG can never pass there no matter
+/// which keybox is installed. When a hardware-root TEE/StrongBox
+/// keybox lands, switch the profiles serving Play services/Store to
+/// generation mode, which mints the attestation from the keybox.
+/// Direct JSON edit: everything else in config.json is preserved.
+fn ensure_generation_mode(sysroot: &Sysroot, summary: &KeyboxSummary) {
+    if summary.root_kind != "hardware" || !matches!(summary.level.as_str(), "tee" | "strongbox") {
+        return;
+    }
+    let path = sysroot.path("/data/adb/teesim/config.json");
+    let Ok(raw) = fs::read_to_string(&path) else {
+        return;
+    };
+    let Ok(mut root) = serde_json::from_str::<serde_json::Value>(&raw) else {
+        return;
+    };
+    if !generation_profiles(&mut root) {
+        return;
+    }
+    let Ok(body) = serde_json::to_string_pretty(&root) else {
+        return;
+    };
+    let _ = write_bytes_preserving(&path, body.as_bytes());
+}
+
+/// Sets `mode: generation` on every profile serving the core Play
+/// apps. Returns whether anything changed.
+fn generation_profiles(root: &mut serde_json::Value) -> bool {
+    let Some(profiles) = root
+        .get_mut("profiles")
+        .and_then(serde_json::Value::as_object_mut)
+    else {
+        return false;
+    };
+    let mut changed = false;
+    for profile in profiles.values_mut() {
+        let Some(profile) = profile.as_object_mut() else {
+            continue;
+        };
+        let serves_core = profile
+            .get("apps")
+            .and_then(serde_json::Value::as_array)
+            .is_some_and(|apps| {
+                apps.iter()
+                    .any(|app| app.as_str().is_some_and(|pkg| CORE_TARGETS.contains(&pkg)))
+            });
+        if serves_core && profile.get("mode") != Some(&serde_json::json!("generation")) {
+            profile.insert("mode".to_string(), serde_json::json!("generation"));
+            changed = true;
+        }
+    }
+    changed
 }
 
 /// What each daemon's own keybox loader accepts, so an unusable file never replaces a
@@ -178,6 +236,26 @@ fn set_mode(_path: &std::path::Path, _mode: u32) {}
 mod tests {
     use super::{AOSP_KEYBOX, check_backend_rules, validate};
     use crate::model::Backend;
+
+    #[test]
+    fn generation_profiles_only_touch_core_profiles() {
+        let mut root = serde_json::json!({
+            "version": 1,
+            "profiles": {
+                "default": { "mode": "patch", "apps": ["com.google.android.gms"], "keep": 1 },
+                "bank": { "mode": "generation", "apps": ["com.example.bank"] },
+                "other": { "apps": ["com.android.vending"] }
+            }
+        });
+        assert!(super::generation_profiles(&mut root));
+        let profiles = root["profiles"].as_object().unwrap();
+        assert_eq!(profiles["default"]["mode"], "generation");
+        assert_eq!(profiles["default"]["keep"], 1);
+        assert_eq!(profiles["bank"]["mode"], "generation");
+        assert_eq!(profiles["other"]["mode"], "generation");
+        // Idempotent: a second pass changes nothing.
+        assert!(!super::generation_profiles(&mut root));
+    }
 
     #[test]
     fn aosp_keybox_is_accepted_by_every_backend() {

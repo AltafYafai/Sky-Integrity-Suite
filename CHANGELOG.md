@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.0.3 - 2026-12-13
+
+### Play Integrity fixes
+
+- Installing a hardware-root TEE/StrongBox keybox on TEESimulator now
+  switches the Play apps' profiles to generation mode; patch mode
+  re-signs the real (unlocked) attestation and can never pass STRONG.
+
 ## 1.0.2 - 2026-12-13
 
 ### Play Integrity fixes
