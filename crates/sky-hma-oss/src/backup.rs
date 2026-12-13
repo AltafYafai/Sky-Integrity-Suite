@@ -65,6 +65,7 @@ pub fn export(
         config::prune_value(&mut value, installed);
     }
     config::clean_remnants(&mut value);
+    crate::view::normalize_gids(&mut value);
     if !request.include_settings {
         let object = value.as_object_mut().expect("config object");
         let scope = object.remove("scope").unwrap_or_default();

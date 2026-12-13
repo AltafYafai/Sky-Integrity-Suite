@@ -39,6 +39,7 @@
   "appsTitle": "Apps",
   "appsHelp": "An app with a rule controls what that app can see. Tap an app to edit its rule.",
   "hasRule": "Rule",
+  "defaultRule": "Default rule",
   "searchApps": "Search apps",
   "systemApp": "System",
   "blacklist": "Blacklist",

@@ -7,6 +7,65 @@ use crate::{
     model::{AppConfigView, ConfigData, TemplateView},
 };
 
+/// Restricted Zygote permissions are GIDs: integers in `config.json`
+/// (the Kotlin service deserializes `List<Int>`), decimal strings in
+/// this API. Reads accept both shapes so a config written by an older
+/// build (strings) still displays its selections.
+pub(crate) fn gid_list(value: &Value, key: &str) -> Vec<String> {
+    value
+        .get(key)
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| match item {
+                    Value::Number(number) => number.as_i64().map(|gid| gid.to_string()),
+                    Value::String(text) => Some(text.clone()),
+                    _ => None,
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Rewrites every `restrictedZygotePermissions` entry in `scope` and
+/// `defaultConfig` as a JSON number. A config carrying strings fails
+/// the service's `List<Int>` parse, and the service then silently
+/// keeps its previous in-memory config, so healing on every write
+/// repairs configs saved by older builds.
+pub(crate) fn normalize_gids(value: &mut Value) {
+    fn fix(app: &mut Value) {
+        let Some(list) = app
+            .get_mut("restrictedZygotePermissions")
+            .and_then(Value::as_array_mut)
+        else {
+            return;
+        };
+        list.retain_mut(|item| match item {
+            Value::Number(_) => true,
+            Value::String(text) => match text.trim().parse::<i64>() {
+                Ok(gid) => {
+                    *item = Value::from(gid);
+                    true
+                }
+                Err(_) => false,
+            },
+            _ => false,
+        });
+    }
+    let Some(object) = value.as_object_mut() else {
+        return;
+    };
+    if let Some(scope) = object.get_mut("scope").and_then(Value::as_object_mut) {
+        for app in scope.values_mut() {
+            fix(app);
+        }
+    }
+    if let Some(default) = object.get_mut("defaultConfig") {
+        fix(default);
+    }
+}
+
 fn replacement_list(template: Option<&Value>) -> Vec<crate::model::ReplacementView> {
     template
         .and_then(|template| template.get("settingsList"))
@@ -64,7 +123,7 @@ fn app_view(value: &Value) -> AppConfigView {
             "excludeVoldIsolation",
             defaults.exclude_vold_isolation,
         ),
-        restricted_zygote_permissions: string_list(value, "restrictedZygotePermissions"),
+        restricted_zygote_permissions: gid_list(value, "restrictedZygotePermissions"),
         apply_templates: string_list(value, "applyTemplates"),
         apply_presets: string_list(value, "applyPresets"),
         apply_setting_templates: string_list(value, "applySettingTemplates"),

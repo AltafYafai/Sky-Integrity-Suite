@@ -106,7 +106,11 @@ pub(crate) fn write(dir: &Path, value: &Value) -> Result<()> {
     if path.exists() {
         core_fs::backup_copy(&path)?;
     }
-    let mut text = serde_json::to_string_pretty(value)?;
+    // Single write chokepoint: heal GID entries (see view::normalize_gids)
+    // so no caller can persist a config the service will refuse to parse.
+    let mut value = value.clone();
+    crate::view::normalize_gids(&mut value);
+    let mut text = serde_json::to_string_pretty(&value)?;
     text.push('\n');
     core_fs::write_bytes_preserving(&path, text.as_bytes())?;
     // What we wrote must parse back; never leave the service a broken file.
@@ -246,16 +250,31 @@ pub(crate) fn apply_patch(app: &mut Value, patch: &AppConfigPatch) -> Result<()>
             );
         }
     };
-    set_list(
-        "restrictedZygotePermissions",
-        &patch.restricted_zygote_permissions,
-    );
     set_list("applyTemplates", &patch.apply_templates);
     set_list("applyPresets", &patch.apply_presets);
     set_list("applySettingTemplates", &patch.apply_setting_templates);
     set_list("applySettingsPresets", &patch.apply_settings_presets);
     set_list("extraAppList", &patch.extra_app_list);
     set_list("extraOppositeAppList", &patch.extra_opposite_app_list);
+    if let Some(gids) = &patch.restricted_zygote_permissions {
+        // GIDs are integers on disk (`List<Int>` in the Kotlin service);
+        // the API carries them as decimal strings. Writing strings made
+        // the service reject the whole config on reload.
+        let mut numbers = Vec::with_capacity(gids.len());
+        for gid in gids {
+            let parsed: i64 = gid.trim().parse().map_err(|_| {
+                fail(
+                    "invalid_input",
+                    format!("restricted Zygote permission is not a GID: {gid}"),
+                )
+            })?;
+            numbers.push(Value::from(parsed));
+        }
+        object.insert(
+            "restrictedZygotePermissions".to_string(),
+            Value::Array(numbers),
+        );
+    }
     if let Some(items) = &patch.extra_settings {
         validate_replacements(items)?;
         object.insert(
@@ -313,9 +332,13 @@ pub(crate) fn mutate(
         let object = value
             .as_object_mut()
             .ok_or_else(|| fail("config_invalid", "configuration is not a JSON object"))?;
-        object
-            .entry("configVersion".to_string())
-            .or_insert_with(|| Value::from(EXPECTED_CONFIG_VERSION));
+        // Always stamp the current version: the service re-applies a
+        // config only when its version matches, and a restored old
+        // backup must take effect without a reboot.
+        object.insert(
+            "configVersion".to_string(),
+            Value::from(EXPECTED_CONFIG_VERSION),
+        );
     }
     write(&dir, &value)?;
     Ok(view(&value))

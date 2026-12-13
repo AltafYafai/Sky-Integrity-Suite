@@ -181,6 +181,56 @@ fn scope_set_rejects_dangling_template_and_bad_package() {
 }
 
 #[test]
+fn restricted_gids_round_trip_as_numbers_and_heal_strings() -> Result<()> {
+    // On disk the service expects List<Int>; the API carries strings.
+    let mut config = sample_config();
+    config["scope"]["com.example.app"]["restrictedZygotePermissions"] = json!(["1015", 3003]);
+    config["defaultConfig"] = json!({ "restrictedZygotePermissions": ["1023"] });
+    let fixture = fixture(config);
+    let view = service::config_data(&fixture.ctx)?;
+    assert_eq!(
+        view.scope["com.example.app"].restricted_zygote_permissions,
+        ["1015", "3003"]
+    );
+
+    // Saving from the editor writes numbers, and the write chokepoint
+    // heals the untouched defaultConfig entry too.
+    service::scope_set(
+        &fixture.ctx,
+        ScopeSetRequest {
+            package: "com.example.app".into(),
+            patch: crate::model::AppConfigPatch {
+                restricted_zygote_permissions: Some(vec!["1015".into(), "3009".into()]),
+                ..Default::default()
+            },
+        },
+    )?;
+    let stored = read_config(&fixture);
+    assert_eq!(
+        stored["scope"]["com.example.app"]["restrictedZygotePermissions"],
+        json!([1015, 3009])
+    );
+    assert_eq!(
+        stored["defaultConfig"]["restrictedZygotePermissions"],
+        json!([1023])
+    );
+
+    // Non-numeric entries are rejected instead of corrupting the file.
+    let bad = service::scope_set(
+        &fixture.ctx,
+        ScopeSetRequest {
+            package: "com.example.app".into(),
+            patch: crate::model::AppConfigPatch {
+                restricted_zygote_permissions: Some(vec!["inet".into()]),
+                ..Default::default()
+            },
+        },
+    );
+    assert!(bad.is_err());
+    Ok(())
+}
+
+#[test]
 fn template_delete_strips_scope_references() -> Result<()> {
     let fixture = fixture(sample_config());
     let view = service::template_delete(&fixture.ctx, "root-apps")?;

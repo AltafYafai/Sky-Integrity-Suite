@@ -43,6 +43,8 @@ interface Row {
   system: boolean
   scoped: boolean
   whitelist: boolean
+  /** Covered by the auto-applied default config, so already hidden. */
+  viaDefault: boolean
 }
 
 const appList = computed(() => apps.data.value?.apps ?? [])
@@ -55,13 +57,18 @@ const labels = useLabels(names)
 
 const rows = computed<Row[]>(() => {
   const scope = config.data.value?.scope ?? {}
+  // The service materializes the default config into scope for apps
+  // installed while it is set, so unscoped apps are already covered.
+  const hasDefault = config.data.value?.default_config != null
   const byName = new Map<string, Row>()
   for (const app of appList.value) {
+    const scoped = app.package_name in scope
     byName.set(app.package_name, {
       packageName: app.package_name,
       system: app.system,
-      scoped: app.package_name in scope,
+      scoped,
       whitelist: scope[app.package_name]?.use_whitelist ?? false,
+      viaDefault: hasDefault && !scoped,
     })
   }
   for (const packageName of Object.keys(scope)) {
@@ -71,6 +78,7 @@ const rows = computed<Row[]>(() => {
         system: false,
         scoped: true,
         whitelist: scope[packageName]?.use_whitelist ?? false,
+        viaDefault: false,
       })
     }
   }
@@ -192,6 +200,9 @@ const editingConfig = computed(() =>
             <span class="flex flex-wrap justify-end gap-1">
               <Badge v-if="item.scoped" variant="default">
                 {{ item.whitelist ? t("whitelist") : t("hasRule") }}
+              </Badge>
+              <Badge v-else-if="item.viaDefault" variant="secondary">
+                {{ t("defaultRule") }}
               </Badge>
               <Badge v-if="item.system" variant="secondary">{{ t("systemApp") }}</Badge>
             </span>

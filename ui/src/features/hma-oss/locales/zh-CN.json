@@ -39,6 +39,7 @@
   "appsTitle": "应用",
   "appsHelp": "应用的规则控制其可见范围。点击应用编辑规则。",
   "hasRule": "有规则",
+  "defaultRule": "默认规则",
   "searchApps": "搜索应用",
   "systemApp": "系统",
   "blacklist": "黑名单",
