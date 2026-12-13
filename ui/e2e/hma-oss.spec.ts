@@ -11,12 +11,7 @@ test("lists scoped apps first and edits a rule", async ({ page, open }) => {
   await open("/hma-oss/apps")
   await expect(page.getByText("com.google.android.gms").first()).toBeVisible()
   await page.getByRole("button", { name: /com\.google\.android\.gms/ }).click()
-  await page
-    .getByRole("button", { name: /Templates/ })
-    .first()
-    .click()
-  await expect(page.getByText("root-apps").first()).toBeVisible()
-  await page.getByRole("button", { name: "Cancel", exact: true }).last().click()
+  await expect(page.getByText("Template configuration")).toBeVisible()
   await page.getByRole("button", { name: "Save", exact: true }).click()
   await expect(page.getByText("Saved")).toBeVisible()
 })
