@@ -24,6 +24,17 @@ let modules: BundledModule[] = [
     bundled_version: "oss-179",
     bundle_present: true,
   },
+  {
+    id: "zygisk-detach",
+    installed: true,
+    enabled: true,
+    remove_pending: false,
+    update_pending: false,
+    version: "v1.24.0",
+    version_code: 35,
+    bundled_version: "v1.24.0",
+    bundle_present: true,
+  },
 ]
 
 function status() {
@@ -31,7 +42,7 @@ function status() {
     modules,
     manager: { kind: "kernel-su", version: "v3.0.0" },
     zygisk_next_active: modules.find((module) => module.id === "zygisksu")?.enabled ?? false,
-    zygisk_modules: ["hma_oss_zygisk", "zygisksu"],
+    zygisk_modules: ["hma_oss_zygisk", "zygisk-detach", "zygisksu"],
   }
 }
 

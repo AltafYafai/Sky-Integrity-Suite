@@ -168,6 +168,20 @@ jobs:
             module/zygisk-next
             module/licenses/zygisk-next
 
+  zygisk-detach:
+    name: Embedded zygisk-detach
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Fetch pinned zygisk-detach release
+        run: python3 scripts/build-zygisk-detach.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: zygisk-detach
+          path: |
+            module/zygisk-detach
+            module/licenses/zygisk-detach
+
   android-backend:
     name: Android backend build
     runs-on: ubuntu-latest
@@ -333,7 +347,7 @@ jobs:
   package:
     name: Package module
     runs-on: ubuntu-latest
-    needs: [line-limit, rust, android-backend, play-integrity, teesimulator, hma-oss, zygisk-next, webui, contract, e2e, module]
+    needs: [line-limit, rust, android-backend, play-integrity, teesimulator, hma-oss, zygisk-next, zygisk-detach, webui, contract, e2e, module]
     outputs:
       artifact-name: ${{ steps.assemble.outputs.artifact-name }}
       module-file: ${{ steps.assemble.outputs.module-file }}
@@ -372,6 +386,11 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: zygisk-next
+          path: module
+      - name: Download zygisk-detach
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zygisk-detach
           path: module
       - name: Assemble module
         id: assemble

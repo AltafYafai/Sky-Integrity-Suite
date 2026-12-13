@@ -23,6 +23,9 @@ function deviceFiles() {
     "/data/adb/modules/hma_oss_zygisk/module.prop":
       "id=hma_oss_zygisk\nversion=oss-179\nversionCode=179\n",
     "/data/adb/modules/hma_oss_zygisk/zygisk/arm64-v8a.so": "",
+    "/data/adb/modules/zygisk-detach/module.prop":
+      "id=zygisk-detach\nname=zygisk-detach\nversion=v1.24.0\nversionCode=35\n",
+    "/data/adb/modules/zygisk-detach/zygisk/arm64-v8a.so": "",
     "/data/adb/modules/some_other/module.prop": "id=some_other\nversion=1.0\nversionCode=1\n",
   }
 }
@@ -34,8 +37,15 @@ describe.skipIf(!hasSkyd)("Zygisk bundled API against real skyd", CONTRACT, () =
     const status = await zygiskApi.bundled()
     expect(status.manager?.kind).toBe("kernel-su")
     expect(status.zygisk_next_active).toBe(true)
-    expect(status.zygisk_modules).toEqual(["hma_oss_zygisk", "zygisksu"])
-    expect(status.modules).toHaveLength(2)
+    expect(status.zygisk_modules).toEqual(["hma_oss_zygisk", "zygisk-detach", "zygisksu"])
+    expect(status.modules).toHaveLength(3)
+    expect(status.modules[2]).toMatchObject({
+      id: "zygisk-detach",
+      installed: true,
+      enabled: true,
+      version: "v1.24.0",
+      version_code: 35,
+    })
     expect(status.modules[0]).toMatchObject({
       id: "zygisksu",
       installed: true,

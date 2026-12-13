@@ -1,5 +1,6 @@
 //! Status and lifecycle for the third-party modules bundled inside Sky
-//! Integrity Suite and installed at boot (`zygisksu`, `hma_oss_zygisk`):
+//! Integrity Suite and installed at boot (`zygisksu`, `hma_oss_zygisk`,
+//! `zygisk-detach`):
 //! which build is installed, whether it is enabled, and reinstalling the
 //! bundled ZIP through the root manager.
 
@@ -38,6 +39,12 @@ const BUNDLED: &[BundledDef] = &[
         bundle_dir: "hma-oss",
         zip: "hma-oss-zygisk.zip",
         stamp: "hma-oss.sha256",
+    },
+    BundledDef {
+        id: "zygisk-detach",
+        bundle_dir: "zygisk-detach",
+        zip: "zygisk-detach.zip",
+        stamp: "zygisk-detach.sha256",
     },
 ];
 
@@ -207,6 +214,7 @@ mod tests {
         for (dir, zip, tag) in [
             ("zygisk-next", "zygisk-next.zip", "v1.5.3"),
             ("hma-oss", "hma-oss-zygisk.zip", "oss-179"),
+            ("zygisk-detach", "zygisk-detach.zip", "v1.24.0"),
         ] {
             fs::create_dir_all(root.join(dir)).unwrap();
             fs::write(root.join(dir).join(zip), b"zip-bytes").unwrap();
@@ -231,6 +239,7 @@ mod tests {
         };
         module("zygisksu", "1.5.3", "880", true);
         module("hma_oss_zygisk", "oss-179", "179", true);
+        module("zygisk-detach", "v1.24.0", "35", true);
         module("some_other", "1.0", "1", false);
         Fixture {
             ctx: Context {
@@ -247,7 +256,15 @@ mod tests {
         let fixture = fixture();
         let status = status(&fixture.ctx);
         assert!(status.zygisk_next_active);
-        assert_eq!(status.zygisk_modules, ["hma_oss_zygisk", "zygisksu"]);
+        assert_eq!(
+            status.zygisk_modules,
+            ["hma_oss_zygisk", "zygisk-detach", "zygisksu"]
+        );
+        let detach = &status.modules[2];
+        assert_eq!(detach.id, "zygisk-detach");
+        assert_eq!(detach.version.as_deref(), Some("v1.24.0"));
+        assert_eq!(detach.bundled_version.as_deref(), Some("v1.24.0"));
+        assert!(detach.bundle_present && detach.enabled);
         let next = &status.modules[0];
         assert_eq!(next.id, "zygisksu");
         assert_eq!(next.version.as_deref(), Some("1.5.3"));

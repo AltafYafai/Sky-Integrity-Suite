@@ -24,6 +24,7 @@ const confirmInstall = ref<BundledModule | null>(null)
 const titles: Record<string, string> = {
   zygisksu: "ZygiskNext",
   hma_oss_zygisk: "Hide My Applist (HMA-OSS)",
+  "zygisk-detach": "zygisk-detach",
 }
 
 const providerRows = computed(() => {

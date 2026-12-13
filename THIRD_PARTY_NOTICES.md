@@ -85,3 +85,10 @@ Zygisk module in `module/hma-oss` from the pinned upstream release
 LSPosed Developers) is fetched from its pinned GitHub release (`components/zygisk-next/release.json`)
 and staged as a companion module in `module/zygisk-next`. Its `README.md` is copied into
 `module/licenses/zygisk-next`.
+
+## zygisk-detach
+
+[zygisk-detach](https://github.com/j-hc/zygisk-detach) by j-hc (Apache-2.0) is fetched
+from its pinned GitHub release (`components/zygisk-detach/release.json`, SHA-256 verified
+at staging time) and installed verbatim as a companion module in `module/zygisk-detach`.
+Its `LICENSE` is copied into `module/licenses/zygisk-detach`.

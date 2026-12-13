@@ -4,7 +4,8 @@ test("shows the ZygiskNext provider and bundled modules", async ({ page, open })
   await open("/zygisk")
   await expect(page.getByText("ZygiskNext", { exact: true }).first()).toBeVisible()
   await expect(page.getByText("1.5.3").first()).toBeVisible()
-  await expect(page.getByText("hma_oss_zygisk, zygisksu")).toBeVisible()
+  await expect(page.getByText("hma_oss_zygisk, zygisk-detach, zygisksu")).toBeVisible()
+  await expect(page.getByText("zygisk-detach", { exact: true }).first()).toBeVisible()
 })
 
 test("disables ZygiskNext only after confirmation", async ({ page, open }) => {

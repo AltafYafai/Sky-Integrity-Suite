@@ -167,6 +167,7 @@ def archive(root, version="1.2.3", variant="full", version_code="123"):
             "teesimulator/build.json",
             "hma-oss/build.json",
             "zygisk-next/build.json",
+            "zygisk-detach/build.json",
         ]:
             output.writestr(name, b"fixture payload")
     return path

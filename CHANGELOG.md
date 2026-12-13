@@ -31,6 +31,10 @@
 - Add a Zygisk page reporting the active Zygisk provider and the bundled
   ZygiskNext/HMA-OSS modules, with enable/disable and reinstall from the
   bundled ZIPs.
+- Bundle zygisk-detach (pinned `v1.24.0`, SHA-256 verified at staging time)
+  alongside ZygiskNext/HMA-OSS: it installs at boot like the other bundled
+  modules, appears on the Zygisk page with enable/disable and reinstall,
+  and detaches apps from the Play Store once a Zygisk provider is active.
 
 ### Bundled components
 

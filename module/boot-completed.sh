@@ -53,6 +53,7 @@ install_bundled_module() {
 
 install_bundled_module "$MODPATH/zygisk-next/zygisk-next.zip" "/data/adb/sky-integrity-suite/zygisk-next.sha256" "zygisksu"
 install_bundled_module "$MODPATH/hma-oss/hma-oss-zygisk.zip" "/data/adb/sky-integrity-suite/hma-oss.sha256" "hma_oss_zygisk"
+install_bundled_module "$MODPATH/zygisk-detach/zygisk-detach.zip" "/data/adb/sky-integrity-suite/zygisk-detach.sha256" "zygisk-detach"
 
 # TSupport-Advance rewrites the target list on its own unless this flag exists (as Tricky
 # Addon does). Shared storage appears only after the user unlocks the device.

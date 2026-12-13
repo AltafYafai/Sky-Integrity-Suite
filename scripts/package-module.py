@@ -105,6 +105,7 @@ def validate_component_notices(root=ROOT, module=MODULE):
     for name in ["LICENSE.md", "CREDITS.md"]:
         pairs.append((root / "components/hma-oss" / name, module / "licenses/hma-oss" / name))
     pairs.append((root / "components/zygisk-next/README.md", module / "licenses/zygisk-next/README.md"))
+    pairs.append((root / "components/zygisk-detach/LICENSE", module / "licenses/zygisk-detach/LICENSE"))
     licenses = root / "components/play-integrity/licenses"
     for source in licenses.rglob("*"):
         if source.is_file():
@@ -152,6 +153,13 @@ def validate():
         require(path)
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"HMA-OSS artifact hash mismatch: {name}")
+    require(MODULE / "zygisk-detach/build.json")
+    zd_manifest = json.loads((MODULE / "zygisk-detach/build.json").read_text())
+    for name, digest in zd_manifest["files"].items():
+        path = MODULE / name
+        require(path)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"zygisk-detach artifact hash mismatch: {name}")
     require(MODULE / "zygisk-next/build.json")
     zn_manifest = json.loads((MODULE / "zygisk-next/build.json").read_text())
     for name, digest in zn_manifest["files"].items():

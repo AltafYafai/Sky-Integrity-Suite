@@ -117,6 +117,7 @@ def archive_files(archive, variant="full"):
             "teesimulator/build.json",
             "hma-oss/build.json",
             "zygisk-next/build.json",
+            "zygisk-detach/build.json",
         }
         if not required <= names:
             raise ValueError(f"Missing module payloads: {sorted(required - names)}")
@@ -176,6 +177,7 @@ def embedded_components(root, commit, variant="full"):
             ),
         ),
         package("zygisk-next", commit, f"{REPOSITORY}/tree/{commit}/components/zygisk-next", "NOASSERTION"),
+        package("zygisk-detach", commit, f"{REPOSITORY}/tree/{commit}/components/zygisk-detach", "Apache-2.0"),
     ])
     spec = importlib.util.spec_from_file_location(
         "pif_build", root / "scripts/build-play-integrity.py"
