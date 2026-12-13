@@ -59,7 +59,18 @@
     "license": "라이선스",
     "acknowledgements": "감사의 말",
     "trickyAddon": "Tricky Store 관리 기능은 KOWX712의 Tricky Addon을 이식한 것입니다.",
-    "aospKeybox": "내장된 AOSP 키박스는 AOSP system/keymaster의 참조용 증명 키입니다."
+    "aospKeybox": "내장된 AOSP 키박스는 AOSP system/keymaster의 참조용 증명 키입니다.",
+    "updates": "업데이트",
+    "updateHelp": "GitHub에서 새 Sky Integrity Suite 릴리스를 확인하고 루트 관리자를 통해 설치합니다. 설치 후 재부팅이 필요합니다.",
+    "updateChannel": "업데이트 채널",
+    "channelStable": "안정 버전",
+    "channelCanary": "나이트리 빌드",
+    "checkUpdates": "업데이트 확인",
+    "installUpdate": "업데이트 설치",
+    "currentVersion": "설치된 버전: {version}",
+    "newVersion": "사용 가능한 업데이트: {version}",
+    "upToDate": "최신 버전입니다.",
+    "updateInstalled": "업데이트가 설치되었습니다. 재부팅하면 완료됩니다."
   },
   "files": {
     "title": "파일 선택",

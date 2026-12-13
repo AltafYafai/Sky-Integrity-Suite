@@ -253,5 +253,7 @@
     "details": "Detalhes da fonte",
     "revision": "Commit de origem",
     "preparing": "Preparando configuração…"
-  }
+  },
+  "bootRefresh": "Atualizar impressão digital agora",
+  "bootRefreshed": "Impressão digital atualizada e processos do Play Integrity reiniciados."
 }

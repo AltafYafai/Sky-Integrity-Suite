@@ -41,6 +41,21 @@ async function stop() {
     stopping.value = false
   }
 }
+const refreshing = ref(false)
+async function bootRefresh() {
+  if (refreshing.value) return
+  refreshing.value = true
+  try {
+    await integrityApi.bootRefresh()
+    await refresh()
+    notifySuccess(t("bootRefreshed"))
+  } catch (error) {
+    notifyError(error)
+    await refresh()
+  } finally {
+    refreshing.value = false
+  }
+}
 async function toggle(enabled: boolean) {
   if (!enabled) {
     await stop()
@@ -103,6 +118,13 @@ async function toggle(enabled: boolean) {
       </Field>
       <Button class="mt-4" variant="outline" :disabled="stopping" @click="stop"
         ><Power />{{ t(power.data.value?.cleanup_pending ? "retryCleanup" : "disableNow") }}</Button
+      >
+      <Button
+        class="mt-4 ml-2"
+        variant="outline"
+        :disabled="refreshing || stopping || !power.data.value?.enabled"
+        @click="bootRefresh"
+        >{{ t("bootRefresh") }}</Button
       >
       <p class="text-muted-foreground mt-3 text-xs">{{ t("denylistRestoreHelp") }}</p>
       <p class="text-muted-foreground mt-2 text-xs">{{ t("persistRestoreHelp") }}</p>

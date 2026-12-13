@@ -18,6 +18,83 @@ pub struct KeyboxSummary {
     /// Every `<NumberOfCertificates>` matches the certificates that follow it.
     #[serde(skip)]
     pub counts_declared_correctly: bool,
+    /// Certification level from the leaf key's attestation extension:
+    /// `strongbox`, `tee`, `software`, or `unknown` when the leaf
+    /// carries no parseable attestation extension.
+    pub level: String,
+}
+
+const ATTESTATION_OID: &str = "1.3.6.1.4.1.11129.2.1.17";
+
+/// Reads one DER TLV header; returns (tag, content range, next offset).
+fn read_tlv(bytes: &[u8], offset: usize) -> Option<(u8, std::ops::Range<usize>, usize)> {
+    let tag = *bytes.get(offset)?;
+    let first_len = *bytes.get(offset + 1)?;
+    let (len, header) = if first_len & 0x80 == 0 {
+        (usize::from(first_len), 2)
+    } else {
+        let count = usize::from(first_len & 0x7f);
+        if count == 0 || count > 2 {
+            return None;
+        }
+        let mut len = 0usize;
+        for index in 0..count {
+            len = (len << 8) | usize::from(*bytes.get(offset + 2 + index)?);
+        }
+        (len, 2 + count)
+    };
+    let start = offset + header;
+    Some((tag, start..start.checked_add(len)?, start + len))
+}
+
+/// Security level enums from a KeyDescription DER blob, in document
+/// order: attestationSecurityLevel first, then keymasterSecurityLevel.
+fn security_levels(der: &[u8]) -> Vec<u8> {
+    let mut levels = Vec::new();
+    // Tolerate one wrapping OCTET STRING around the SEQUENCE.
+    let inner = match read_tlv(der, 0) {
+        Some((0x04, range, _)) => &der[range],
+        _ => der,
+    };
+    let Some((0x30, range, _)) = read_tlv(inner, 0) else {
+        return levels;
+    };
+    let mut offset = range.start;
+    while offset < range.end {
+        let Some((tag, content, next)) = read_tlv(inner, offset) else {
+            break;
+        };
+        if tag == 0x0a
+            && let [value] = inner.get(content.clone()).unwrap_or(&[])
+        {
+            levels.push(*value);
+        }
+        offset = next;
+    }
+    levels
+}
+
+fn attestation_level(pem: &str) -> String {
+    use x509_cert::{Certificate, der::DecodePem};
+    let Ok(cert) = Certificate::from_pem(pem) else {
+        return "unknown".to_string();
+    };
+    let Some(extensions) = cert.tbs_certificate().extensions() else {
+        return "unknown".to_string();
+    };
+    let Some(extension) = extensions
+        .iter()
+        .find(|extension| extension.extn_id.to_string() == ATTESTATION_OID)
+    else {
+        return "unknown".to_string();
+    };
+    let levels = security_levels(extension.extn_value.as_bytes());
+    match levels.first().copied() {
+        Some(2) => "strongbox".to_string(),
+        Some(1) => "tee".to_string(),
+        Some(0) => "software".to_string(),
+        _ => "unknown".to_string(),
+    }
 }
 
 /// Removes comments, a UTF-8 BOM and zero-width characters. Watermarks hidden in comments
@@ -65,6 +142,11 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
     let mut root_closed = false;
     let mut key_has_private = false;
     let mut key_certificates = 0usize;
+    // (is_ec, first certificate PEM) per Key, for level classification.
+    let mut keys: Vec<(bool, Option<String>)> = Vec::new();
+    let mut key_is_ec = false;
+    let mut key_first_cert: Option<String> = None;
+    let mut cert_text = String::new();
     let mut declared: Option<usize> = None;
 
     loop {
@@ -90,6 +172,7 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
                     "Key" => {
                         key_has_private = false;
                         key_certificates = 0;
+                        key_first_cert = None;
                         let algorithm = tag
                             .try_get_attribute("algorithm")
                             .ok()
@@ -97,8 +180,14 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
                             .and_then(|attr| attr.normalized_value(XmlVersion::Implicit1_0).ok())
                             .map(|value| value.trim().to_ascii_lowercase());
                         match algorithm.as_deref() {
-                            Some("ecdsa" | "ec") => summary.has_ecdsa = true,
-                            Some("rsa") => summary.has_rsa = true,
+                            Some("ecdsa" | "ec") => {
+                                summary.has_ecdsa = true;
+                                key_is_ec = true;
+                            }
+                            Some("rsa") => {
+                                summary.has_rsa = true;
+                                key_is_ec = false;
+                            }
                             _ => {
                                 return Err(invalid(
                                     "every Key needs algorithm=\"ecdsa\" or \"rsa\"",
@@ -108,7 +197,10 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
                     }
                     "PrivateKey" => key_has_private = true,
                     "CertificateChain" => declared = None,
-                    "Certificate" => key_certificates += 1,
+                    "Certificate" => {
+                        key_certificates += 1;
+                        cert_text.clear();
+                    }
                     _ => {}
                 }
 
@@ -135,24 +227,36 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
                     "Key" if !key_has_private => {
                         return Err(invalid("a Key is missing its PrivateKey"));
                     }
-                    "Key" => summary.chain_lengths.push(key_certificates),
+                    "Key" => {
+                        summary.chain_lengths.push(key_certificates);
+                        keys.push((key_is_ec, key_first_cert.take()));
+                    }
+                    "Certificate" => {
+                        if key_first_cert.is_none() && !cert_text.trim().is_empty() {
+                            key_first_cert = Some(cert_text.trim().to_string());
+                        }
+                        cert_text.clear();
+                    }
                     _ => {}
                 }
                 if stack.is_empty() {
                     root_closed = true;
                 }
             }
-            Event::Text(ref text)
-                if stack
-                    .last()
-                    .is_some_and(|tag| tag == "NumberOfCertificates") =>
-            {
-                declared = text
-                    .xml_content(XmlVersion::Implicit1_0)
-                    .trim()
-                    .parse()
-                    .ok();
-            }
+            Event::Text(ref text) => match stack.last().map(String::as_str) {
+                Some("NumberOfCertificates") => {
+                    declared = text
+                        .xml_content(XmlVersion::Implicit1_0)
+                        .trim()
+                        .parse()
+                        .ok();
+                }
+                Some("Certificate") => {
+                    let chunk: &str = text.as_ref();
+                    cert_text.push_str(chunk);
+                }
+                _ => {}
+            },
             Event::Eof => break,
             _ => {}
         }
@@ -172,6 +276,18 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
     if summary.chain_lengths.iter().all(|count| *count == 0) {
         return Err(invalid("no Key has a certificate"));
     }
+
+    // Classify from the EC leaf when present (stock keyboxes carry
+    // their attestation extension there), otherwise the first leaf.
+    let leaf = keys
+        .iter()
+        .find(|(is_ec, _)| *is_ec)
+        .and_then(|(_, cert)| cert.clone())
+        .or_else(|| keys.first().and_then(|(_, cert)| cert.clone()));
+    summary.level = leaf
+        .as_deref()
+        .map(attestation_level)
+        .unwrap_or_else(|| "unknown".to_string());
 
     Ok(summary)
 }
@@ -209,6 +325,17 @@ mod tests {
         let summary = validate(include_str!("../../assets/aosp-keybox.xml")).unwrap();
         assert!(summary.has_ecdsa && summary.has_rsa);
         assert_eq!(summary.chain_lengths, vec![2, 2]);
+    }
+
+    #[test]
+    fn security_levels_read_key_description_enums() {
+        // SEQUENCE { INTEGER 1, ENUMERATED 2, INTEGER 3, ENUMERATED 1 }
+        let der = [
+            0x30, 0x0a, 0x02, 0x01, 0x01, 0x0a, 0x01, 0x02, 0x02, 0x01, 0x03, 0x0a, 0x01, 0x01,
+        ];
+        assert_eq!(super::security_levels(&der), [2, 1]);
+        assert!(super::security_levels(&[0x30, 0x00]).is_empty());
+        assert!(super::security_levels(&[]).is_empty());
     }
 
     #[test]

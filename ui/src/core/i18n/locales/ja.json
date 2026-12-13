@@ -59,7 +59,18 @@
     "license": "ライセンス",
     "acknowledgements": "謝辞",
     "trickyAddon": "Tricky Store マネージャーは、KOWX712 による Tricky Addon を移植したものです。",
-    "aospKeybox": "同梱の AOSP Keybox は、AOSP の system/keymaster に含まれるリファレンス用の構成証明鍵です。"
+    "aospKeybox": "同梱の AOSP Keybox は、AOSP の system/keymaster に含まれるリファレンス用の構成証明鍵です。",
+    "updates": "アップデート",
+    "updateHelp": "GitHub で新しい Sky Integrity Suite リリースを確認し、Root マネージャーからインストールします。インストール後に再起動が必要です。",
+    "updateChannel": "アップデートチャンネル",
+    "channelStable": "安定版",
+    "channelCanary": "ナイトリー版",
+    "checkUpdates": "アップデートを確認",
+    "installUpdate": "アップデートをインストール",
+    "currentVersion": "インストール済みバージョン: {version}",
+    "newVersion": "利用可能なアップデート: {version}",
+    "upToDate": "最新バージョンです。",
+    "updateInstalled": "アップデートをインストールしました。再起動して完了します。"
   },
   "files": {
     "title": "ファイルを選択",

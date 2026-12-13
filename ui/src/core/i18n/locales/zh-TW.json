@@ -59,7 +59,18 @@
     "license": "授權",
     "acknowledgements": "致謝",
     "trickyAddon": "Tricky Store 管理功能移植自 KOWX712 的 Tricky Addon。",
-    "aospKeybox": "內建的 AOSP keybox 是 AOSP system/keymaster 中的參考認證金鑰。"
+    "aospKeybox": "內建的 AOSP keybox 是 AOSP system/keymaster 中的參考認證金鑰。",
+    "updates": "更新",
+    "updateHelp": "從 GitHub 檢查 Sky Integrity Suite 新版本，並透過 Root 管理器安裝。安裝後需要重新啟動。",
+    "updateChannel": "更新頻道",
+    "channelStable": "正式版",
+    "channelCanary": "每日建置",
+    "checkUpdates": "檢查更新",
+    "installUpdate": "安裝更新",
+    "currentVersion": "目前版本：{version}",
+    "newVersion": "有可用更新：{version}",
+    "upToDate": "已是最新版本。",
+    "updateInstalled": "更新已安裝，重新啟動後生效。"
   },
   "files": {
     "title": "選擇檔案",

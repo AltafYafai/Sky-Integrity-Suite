@@ -232,6 +232,67 @@ pub fn provenance(value: &Value, entries: &config::Entries) -> Result<Value> {
     )
 }
 
+/// Boot-time refresh, run once per boot after the `late` stage:
+/// keep a saved fingerprint configuration as-is, otherwise fetch the
+/// latest Pixel build, apply it through the same transactional path
+/// as a manual apply, then restart the Play Integrity processes so
+/// they pick the configuration up without a reboot. A deliberate
+/// engine stop (explicit `enabled:false` or the stop gate) and
+/// conflicting modules always win and skip the refresh.
+pub async fn boot_refresh(engine: &Engine) -> Result<Value> {
+    if crate::power::disabled(engine) {
+        return Ok(json!({"skipped":true,"reason":"engine-disabled"}));
+    }
+    let conflict = crate::operations::conflicts(engine);
+    if !conflict.is_empty() {
+        return Ok(json!({"skipped":true,"reason":"conflicting-module","conflicts":conflict}));
+    }
+    let opts = crate::operations::options(engine)?;
+    // Persist the default-on intent once, so every later stage reads
+    // the same state instead of re-deriving it from a missing file.
+    if files::json_file(&engine.data.join("options.json"))
+        .is_ok_and(|value| value.is_object() && value.get("enabled").is_none())
+    {
+        crate::operations::save_options(engine, &json!({"enabled":true}))?;
+    }
+    if crate::operations::configured(engine)? {
+        let restarted = crate::operations::restart(engine)?;
+        return Ok(
+            json!({"skipped":false,"refreshed":false,"kept_saved":true,"restart":restarted}),
+        );
+    }
+    if opts["mode"] == "scripts-only" {
+        return Ok(json!({"skipped":true,"reason":"scripts-only-without-configuration"}));
+    }
+    let builds = builds(engine, &json!({})).await?;
+    let top = builds["builds"]
+        .as_array()
+        .and_then(|list| list.first())
+        .ok_or_else(|| anyhow::anyhow!("no Pixel builds returned"))?;
+    let preview = preview(
+        engine,
+        &json!({
+            "device":crate::pixel_devices::DEFAULT,
+            "build":top["id"],
+            "incremental":top["incremental"],
+        }),
+    )?;
+    let applied = crate::operations::apply(
+        engine,
+        &json!({"content":preview["content"],"revision":preview["revision"]}),
+    )?;
+    let restarted = crate::operations::restart(engine)?;
+    Ok(json!({
+        "skipped":false,
+        "refreshed":true,
+        "build":top["id"],
+        "incremental":top["incremental"],
+        "fingerprint":top["fingerprint"],
+        "apply":applied,
+        "restart":restarted,
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

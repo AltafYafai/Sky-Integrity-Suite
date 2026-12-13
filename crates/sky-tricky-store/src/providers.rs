@@ -34,6 +34,14 @@ pub fn list(ctx: &Context) -> Result<Vec<KeyboxProvider>> {
     Ok(State::load(&ctx.paths, &ctx.sysroot)?.providers)
 }
 
+/// The provider unattended fetches use: the first configured entry
+/// (the bundled default provider unless the user reordered/removed it).
+pub fn first(ctx: &Context) -> Result<KeyboxProvider> {
+    list(ctx)?.into_iter().next().ok_or_else(|| {
+        TrickyError::BackendRule("no keybox provider configured for auto-fetch".into()).into()
+    })
+}
+
 pub fn save(ctx: &Context, providers: Vec<KeyboxProvider>) -> Result<Vec<KeyboxProvider>> {
     let providers = validated(providers)?;
     let mut state = State::load(&ctx.paths, &ctx.sysroot)?;

@@ -59,7 +59,18 @@
     "license": "Лицензия",
     "acknowledgements": "Благодарности",
     "trickyAddon": "Менеджер Tricky Store — это порт Tricky Addon от KOWX712.",
-    "aospKeybox": "Встроенный AOSP keybox — эталонный ключ аттестации из AOSP system/keymaster."
+    "aospKeybox": "Встроенный AOSP keybox — эталонный ключ аттестации из AOSP system/keymaster.",
+    "updates": "Обновления",
+    "updateHelp": "Проверьте на GitHub, доступна ли новая версия Sky Integrity Suite, и установите её через root-менеджер. После этого потребуется перезагрузка.",
+    "updateChannel": "Канал обновлений",
+    "channelStable": "Стабильный",
+    "channelCanary": "Canary (ночной)",
+    "checkUpdates": "Проверить обновления",
+    "installUpdate": "Установить обновление",
+    "currentVersion": "Установленная версия: {version}",
+    "newVersion": "доступно обновление: {version}",
+    "upToDate": "У вас последняя версия.",
+    "updateInstalled": "Обновление установлено. Перезагрузите устройство для завершения."
   },
   "files": {
     "title": "Выберите файл",

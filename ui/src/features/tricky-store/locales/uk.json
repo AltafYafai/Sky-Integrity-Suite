@@ -65,7 +65,15 @@
     "repoTitle": "Репозиторій keybox",
     "omkCompatibilityTitle": "Сумісність keybox з OMK",
     "omkCompatibilityDescription": "Старі збірки OMK потребують і EC, і RSA у keybox. Файли лише з EC, зокрема експорт RKP, потребують підтримки, доданої в коміті b12557c; за відсутності RSA використовується вбудований ланцюжок RSA AOSP. Підтримку у встановленій збірці неможливо перевірити автоматично. Продовжити встановлення?",
-    "continueInstall": "Продовжити встановлення"
+    "continueInstall": "Продовжити встановлення",
+    "level": "Рівень сертифікації",
+    "levelStrongbox": "StrongBox",
+    "levelTee": "TEE (апаратний)",
+    "levelSoftware": "Програмний",
+    "levelUnknown": "Невідомо",
+    "validity": "Чинність",
+    "valid": "Чинний",
+    "invalid": "Нечинний"
   },
   "policy": {
     "none": "Активний модуль не має типової політики.",

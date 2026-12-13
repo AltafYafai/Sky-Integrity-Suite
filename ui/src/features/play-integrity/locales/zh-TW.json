@@ -253,5 +253,7 @@
     "details": "來源詳情",
     "revision": "來源提交版本",
     "preparing": "正在準備設定…"
-  }
+  },
+  "bootRefresh": "立即重新整理指紋",
+  "bootRefreshed": "指紋已重新整理，Play Integrity 處理程序已重新啟動。"
 }

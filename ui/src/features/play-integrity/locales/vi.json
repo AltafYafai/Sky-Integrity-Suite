@@ -253,5 +253,7 @@
     "details": "Chi tiết nguồn",
     "revision": "Bản sửa đổi nguồn",
     "preparing": "Đang chuẩn bị cấu hình…"
-  }
+  },
+  "bootRefresh": "Làm mới vân tay ngay",
+  "bootRefreshed": "Đã làm mới vân tay và khởi động lại các tiến trình Play Integrity."
 }

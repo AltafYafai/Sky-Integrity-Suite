@@ -253,5 +253,7 @@
     "details": "Szczegóły źródła",
     "revision": "Commit źródłowy",
     "preparing": "Przygotowywanie konfiguracji…"
-  }
+  },
+  "bootRefresh": "Odśwież odcisk teraz",
+  "bootRefreshed": "Odcisk odświeżony, procesy Play Integrity uruchomiono ponownie."
 }

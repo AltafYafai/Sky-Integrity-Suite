@@ -50,17 +50,18 @@ fn terminal(root: &std::path::Path, id: &Value) -> Value {
     }
 }
 #[test]
-fn configuration_and_boot_stages_require_explicit_enabling() {
+fn enabled_by_default_and_boot_stages_follow_saved_configuration() {
     let root = fixture("exit 0\n");
     fs::write(
         root.path().join("module/scripts/stage.sh"),
         "printf '%s\\n' \"$1\" >> \"$PIF_ENGINE_DATA/stage.trace\"\n",
     )
     .unwrap();
+    // Enabled by default, but a full-mode engine without a saved
+    // fingerprint configuration is not active yet.
     let status = request(root.path(), "status", json!({}));
-    assert_eq!(status["data"]["options"]["enabled"], false);
-    assert_eq!(status["data"]["state"], "disabled");
-    assert_eq!(request(root.path(), "task-start", json!({}))["ok"], false);
+    assert_eq!(status["data"]["options"]["enabled"], true);
+    assert_eq!(status["data"]["state"], "configuration-required");
     let preview = request(root.path(), "preview", json!({"content":"MODEL=Saved"}));
     let applied = request(
         root.path(),
@@ -70,10 +71,12 @@ fn configuration_and_boot_stages_require_explicit_enabling() {
     assert_eq!(applied["ok"], true, "{applied}");
     let status = request(root.path(), "status", json!({}));
     assert_eq!(status["data"]["has_config"], true);
-    assert_eq!(status["data"]["lifecycle_eligible"], false);
-    assert_eq!(status["data"]["options"]["enabled"], false);
+    assert_eq!(status["data"]["lifecycle_eligible"], true);
+    assert_eq!(status["data"]["options"]["enabled"], true);
+    assert_eq!(status["data"]["state"], "zygisk-unconfirmed");
+    // Saving an unrelated option keeps the engine enabled.
     let saved = request(root.path(), "options", json!({"mode":"scripts-only"}));
-    assert_eq!(saved["data"]["options"]["enabled"], false);
+    assert_eq!(saved["data"]["options"]["enabled"], true);
     for phase in ["setup", "early", "late"] {
         let output = Command::new(env!("CARGO_BIN_EXE_pif-engine"))
             .args(["stage", phase])
@@ -86,17 +89,16 @@ fn configuration_and_boot_stages_require_explicit_enabling() {
     }
     assert_eq!(
         fs::read_to_string(root.path().join("data/stage.trace")).unwrap(),
-        "cleanup\n"
+        "setup\nearly\nlate\n"
     );
     assert_eq!(
         request(root.path(), "power", json!({}))["data"]["enabled"],
-        false
+        true
     );
     assert_eq!(
         request(root.path(), "config", json!({}))["data"]["entries"]["MODEL"],
         "Saved"
     );
-    enable(root.path());
     let status = request(root.path(), "status", json!({}));
     assert_eq!(status["data"]["options"]["enabled"], true);
     assert_eq!(status["data"]["state"], "scripts-only");

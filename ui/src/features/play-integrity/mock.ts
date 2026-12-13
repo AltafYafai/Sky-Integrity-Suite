@@ -428,6 +428,11 @@ const mock: MockModule = {
       cancelled = true
       return { id: "fixture-task", state: "cancelled", result: null, error: null, output: "" }
     },
+    "play-integrity.boot-refresh": () => ({
+      skipped: false,
+      refreshed: true,
+      build: "AP4A.241205.013",
+    }),
     "play-integrity.restart": () => {
       processRestart = false
       return {

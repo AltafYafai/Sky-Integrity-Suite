@@ -59,7 +59,18 @@
     "license": "Licencja",
     "acknowledgements": "Podziękowania",
     "trickyAddon": "Menedżer Tricky Store to port Tricky Addon autorstwa KOWX712.",
-    "aospKeybox": "Dołączony AOSP keybox to referencyjny klucz atestacji z AOSP system/keymaster."
+    "aospKeybox": "Dołączony AOSP keybox to referencyjny klucz atestacji z AOSP system/keymaster.",
+    "updates": "Aktualizacje",
+    "updateHelp": "Sprawdź na GitHub, czy dostępna jest nowsza wersja Sky Integrity Suite, i zainstaluj ją przez menedżer roota. Po instalacji wymagane jest ponowne uruchomienie.",
+    "updateChannel": "Kanał aktualizacji",
+    "channelStable": "Stabilna",
+    "channelCanary": "Canary (nightly)",
+    "checkUpdates": "Sprawdź aktualizacje",
+    "installUpdate": "Zainstaluj aktualizację",
+    "currentVersion": "Zainstalowana wersja: {version}",
+    "newVersion": "dostępna aktualizacja: {version}",
+    "upToDate": "Masz najnowszą wersję.",
+    "updateInstalled": "Aktualizacja zainstalowana. Uruchom ponownie, aby dokończyć."
   },
   "files": {
     "title": "Wybierz plik",

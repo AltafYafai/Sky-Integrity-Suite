@@ -59,7 +59,18 @@
     "license": "Giấy phép",
     "acknowledgements": "Lời cảm ơn",
     "trickyAddon": "Trình quản lý Tricky Store được chuyển thể từ Tricky Addon của KOWX712.",
-    "aospKeybox": "Keybox AOSP đi kèm là khóa chứng thực tham chiếu lấy từ AOSP system/keymaster."
+    "aospKeybox": "Keybox AOSP đi kèm là khóa chứng thực tham chiếu lấy từ AOSP system/keymaster.",
+    "updates": "Bản cập nhật",
+    "updateHelp": "Kiểm tra trên GitHub xem có phiên bản Sky Integrity Suite mới hơn không và cài đặt qua trình quản lý root. Sau đó cần khởi động lại.",
+    "updateChannel": "Kênh cập nhật",
+    "channelStable": "Ổn định",
+    "channelCanary": "Canary (hàng đêm)",
+    "checkUpdates": "Kiểm tra cập nhật",
+    "installUpdate": "Cài đặt bản cập nhật",
+    "currentVersion": "Phiên bản đã cài: {version}",
+    "newVersion": "có bản cập nhật: {version}",
+    "upToDate": "Bạn đã ở phiên bản mới nhất.",
+    "updateInstalled": "Đã cài bản cập nhật. Khởi động lại để hoàn tất."
   },
   "files": {
     "title": "Chọn tệp",

@@ -59,7 +59,18 @@
     "license": "Lizenz",
     "acknowledgements": "Danksagungen",
     "trickyAddon": "Die Tricky Store-Verwaltung ist eine Portierung von Tricky Addon, einem Projekt von KOWX712.",
-    "aospKeybox": "Die mitgelieferte AOSP-Keybox ist der Referenz-Attestierungsschlüssel aus AOSP system/keymaster."
+    "aospKeybox": "Die mitgelieferte AOSP-Keybox ist der Referenz-Attestierungsschlüssel aus AOSP system/keymaster.",
+    "updates": "Updates",
+    "updateHelp": "Prüfe auf GitHub, ob eine neue Sky-Integrity-Suite-Version verfügbar ist, und installiere sie über deinen Root-Manager. Danach ist ein Neustart erforderlich.",
+    "updateChannel": "Update-Kanal",
+    "channelStable": "Stabil",
+    "channelCanary": "Canary (nächtlich)",
+    "checkUpdates": "Nach Updates suchen",
+    "installUpdate": "Update installieren",
+    "currentVersion": "Installierte Version: {version}",
+    "newVersion": "Update verfügbar: {version}",
+    "upToDate": "Du bist auf dem neuesten Stand.",
+    "updateInstalled": "Update installiert. Starte das Gerät neu, um abzuschließen."
   },
   "files": {
     "title": "Datei auswählen",

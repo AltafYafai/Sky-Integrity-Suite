@@ -253,5 +253,7 @@
     "details": "Source details",
     "revision": "Source commit",
     "preparing": "Preparing configuration…"
-  }
+  },
+  "bootRefresh": "Refresh fingerprint now",
+  "bootRefreshed": "Fingerprint refreshed and Play Integrity processes restarted."
 }

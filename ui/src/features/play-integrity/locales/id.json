@@ -253,5 +253,7 @@
     "details": "Detail sumber",
     "revision": "Commit sumber",
     "preparing": "Menyiapkan konfigurasi…"
-  }
+  },
+  "bootRefresh": "Segarkan sidik jari sekarang",
+  "bootRefreshed": "Sidik jari disegarkan dan proses Play Integrity dimulai ulang."
 }

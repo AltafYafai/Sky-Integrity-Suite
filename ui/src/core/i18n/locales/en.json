@@ -59,7 +59,18 @@
     "license": "License",
     "acknowledgements": "Acknowledgements",
     "trickyAddon": "The Tricky Store manager is a port of Tricky Addon by KOWX712.",
-    "aospKeybox": "The bundled AOSP keybox is the reference attestation key from AOSP system/keymaster."
+    "aospKeybox": "The bundled AOSP keybox is the reference attestation key from AOSP system/keymaster.",
+    "updates": "Updates",
+    "updateHelp": "Check GitHub for a newer Sky Integrity Suite release and install it through your root manager. A reboot is required afterwards.",
+    "updateChannel": "Update channel",
+    "channelStable": "Stable",
+    "channelCanary": "Canary (nightly)",
+    "checkUpdates": "Check for updates",
+    "installUpdate": "Install update",
+    "currentVersion": "Installed version: {version}",
+    "newVersion": "update available: {version}",
+    "upToDate": "You are up to date.",
+    "updateInstalled": "Update installed. Reboot to finish."
   },
   "files": {
     "title": "Choose a file",

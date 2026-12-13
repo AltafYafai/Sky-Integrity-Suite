@@ -59,7 +59,18 @@
     "license": "Lisensi",
     "acknowledgements": "Ucapan terima kasih",
     "trickyAddon": "Pengelola Tricky Store adalah hasil porting Tricky Addon karya KOWX712.",
-    "aospKeybox": "Keybox AOSP bawaan adalah kunci pengesahan referensi dari AOSP system/keymaster."
+    "aospKeybox": "Keybox AOSP bawaan adalah kunci pengesahan referensi dari AOSP system/keymaster.",
+    "updates": "Pembaruan",
+    "updateHelp": "Periksa di GitHub apakah ada rilis Sky Integrity Suite yang lebih baru dan instal melalui manajer root Anda. Setelah itu perlu mulai ulang.",
+    "updateChannel": "Saluran pembaruan",
+    "channelStable": "Stabil",
+    "channelCanary": "Canary (nightly)",
+    "checkUpdates": "Periksa pembaruan",
+    "installUpdate": "Instal pembaruan",
+    "currentVersion": "Versi terinstal: {version}",
+    "newVersion": "pembaruan tersedia: {version}",
+    "upToDate": "Anda sudah menggunakan versi terbaru.",
+    "updateInstalled": "Pembaruan terinstal. Mulai ulang untuk menyelesaikan."
   },
   "files": {
     "title": "Pilih file",

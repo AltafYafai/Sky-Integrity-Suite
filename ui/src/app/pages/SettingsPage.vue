@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ExternalLink, Monitor, Moon, Sun } from "@lucide/vue"
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
+import MarkdownView from "@/core/components/MarkdownView.vue"
 import {
   Select,
   SelectContent,
@@ -12,11 +14,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Spinner } from "@/components/ui/spinner"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import SectionCard from "@/core/components/SectionCard.vue"
 import { contributions } from "@/core/features"
 import { availableLocales, displayName, useLocalePreference } from "@/core/i18n"
 import { openExternal, REPOSITORY_URL } from "@/core/links"
+import { notifyError, notifySuccess } from "@/core/notify"
+import { skyd } from "@/core/skyd"
 import type { ThemePreference } from "@/core/theme"
 import { useThemePreference } from "@/core/theme"
 
@@ -39,6 +44,58 @@ const locales = computed(() =>
 function setTheme(value: unknown) {
   if (value === "system" || value === "light" || value === "dark") {
     theme.value = value satisfies ThemePreference
+  }
+}
+
+const updateInfoSchema = z.object({
+  channel: z.string(),
+  current_version: z.string(),
+  current_version_code: z.number(),
+  available: z.boolean(),
+  version: z.string().nullable(),
+  version_code: z.number().nullable(),
+  changelog: z.string().nullable(),
+})
+type UpdateInfo = z.infer<typeof updateInfoSchema>
+const updateChannel = ref<"stable" | "canary">("stable")
+const updateResult = ref<UpdateInfo | null>(null)
+const checking = ref(false)
+const installing = ref(false)
+
+async function checkUpdates() {
+  if (checking.value) return
+  checking.value = true
+  try {
+    updateResult.value = await skyd(
+      ["system", "update", "check", "--channel", updateChannel.value],
+      {
+        schema: updateInfoSchema,
+      },
+    )
+  } catch (error) {
+    notifyError(error, t("core.settings.updates"))
+  } finally {
+    checking.value = false
+  }
+}
+
+async function installUpdate() {
+  if (installing.value) return
+  installing.value = true
+  try {
+    await skyd(["system", "update", "install", "--channel", updateChannel.value], {
+      schema: z.object({
+        version: z.string(),
+        version_code: z.number(),
+        output: z.string(),
+        reboot_required: z.boolean(),
+      }),
+    })
+    notifySuccess(t("core.settings.updateInstalled"))
+  } catch (error) {
+    notifyError(error, t("core.settings.updates"))
+  } finally {
+    installing.value = false
   }
 }
 </script>
@@ -82,6 +139,41 @@ function setTheme(value: unknown) {
             </SelectContent>
           </Select>
         </Field>
+      </div>
+    </SectionCard>
+
+    <SectionCard :title="t('core.settings.updates')" :description="t('core.settings.updateHelp')">
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <Select v-model="updateChannel">
+            <SelectTrigger class="w-36" :aria-label="t('core.settings.updateChannel')">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="stable">{{ t("core.settings.channelStable") }}</SelectItem>
+              <SelectItem value="canary">{{ t("core.settings.channelCanary") }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" :disabled="checking" @click="checkUpdates">
+            <Spinner v-if="checking" />
+            {{ t("core.settings.checkUpdates") }}
+          </Button>
+          <Button v-if="updateResult?.available" :disabled="installing" @click="installUpdate">
+            {{ t("core.settings.installUpdate") }}
+          </Button>
+        </div>
+        <p v-if="updateResult" class="text-muted-foreground text-sm">
+          {{ t("core.settings.currentVersion", { version: updateResult.current_version }) }}
+          <template v-if="updateResult.available">
+            ·
+            {{ t("core.settings.newVersion", { version: updateResult.version ?? "" }) }}
+          </template>
+          <template v-else>· {{ t("core.settings.upToDate") }}</template>
+        </p>
+        <MarkdownView
+          v-if="updateResult?.available && updateResult.changelog"
+          :source="updateResult.changelog"
+        />
       </div>
     </SectionCard>
 

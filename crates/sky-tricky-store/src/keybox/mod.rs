@@ -40,12 +40,25 @@ pub struct KeyboxInstallData {
 }
 
 pub fn status(sysroot: &Sysroot, device_path: &str) -> KeyboxStatus {
-    let metadata = fs::metadata(sysroot.path(device_path)).ok();
+    let host_path = sysroot.path(device_path);
+    let metadata = fs::metadata(&host_path).ok();
+    let exists = metadata.as_ref().is_some_and(fs::Metadata::is_file);
+    // Classify the installed keybox for the certification display;
+    // an unreadable or malformed file reports unknown/invalid.
+    let (level, valid) = match fs::read_to_string(&host_path) {
+        Ok(text) => match validate::validate(&text) {
+            Ok(summary) => (summary.level, true),
+            Err(_) => ("unknown".to_string(), false),
+        },
+        Err(_) => ("unknown".to_string(), false),
+    };
     KeyboxStatus {
         path: device_path.to_owned(),
-        exists: metadata.as_ref().is_some_and(fs::Metadata::is_file),
+        exists,
         size: metadata.as_ref().map_or(0, fs::Metadata::len),
         modified_unix: metadata.as_ref().map_or(0, modified_unix),
+        level,
+        valid,
     }
 }
 
@@ -157,6 +170,7 @@ mod tests {
             has_rsa,
             chain_lengths,
             counts_declared_correctly: true,
+            level: "unknown".to_string(),
         }
     }
 

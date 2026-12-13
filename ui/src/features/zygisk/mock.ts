@@ -59,6 +59,21 @@ const mock: MockModule = {
       return status()
     },
     "system.bundled-install": () => ({ ...status(), reboot_required: true }),
+    "system.update.check": (_args, flags) => ({
+      channel: String(flags.channel ?? "stable"),
+      current_version: "1.0.0",
+      current_version_code: 200,
+      available: false,
+      version: "1.0.0",
+      version_code: 200,
+      changelog: null,
+    }),
+    "system.update.install": () => ({
+      version: "1.0.0",
+      version_code: 200,
+      output: "ok",
+      reboot_required: true,
+    }),
   },
 }
 export default mock

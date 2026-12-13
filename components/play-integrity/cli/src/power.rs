@@ -22,8 +22,15 @@ pub fn disabled(engine: &Engine) -> bool {
     if gated(engine) {
         return true;
     }
+    // Enabled by default: only an explicit `false` (or a malformed
+    // value/file) disables the engine. The emergency-stop gate above
+    // still wins, so a deliberate stop is never overridden.
     match files::json_file(&engine.data.join("options.json")) {
-        Ok(value) if value.is_object() => value.get("enabled").is_none_or(|v| v != true),
+        Ok(value) if value.is_object() => match value.get("enabled") {
+            None => false,
+            Some(serde_json::Value::Bool(enabled)) => !enabled,
+            Some(_) => true,
+        },
         _ => true,
     }
 }
@@ -32,18 +39,25 @@ pub fn disabled(engine: &Engine) -> bool {
 mod tests {
     use super::*;
     #[test]
-    fn only_explicit_true_enables_the_engine() {
+    fn enabled_by_default_unless_explicitly_disabled() {
         let root = tempfile::tempdir().unwrap();
         let engine = Engine {
             data: root.path().into(),
             module: root.path().into(),
             sysroot: root.path().into(),
         };
-        assert!(disabled(&engine));
+        // No options file at all: enabled by default.
+        assert!(!disabled(&engine));
         for options in [
             "",
             "{}",
             r#"{"mode":"scripts-only"}"#,
+            r#"{"enabled":true}"#,
+        ] {
+            files::atomic(&engine.data.join("options.json"), options.as_bytes()).unwrap();
+            assert!(!disabled(&engine), "{options}");
+        }
+        for options in [
             r#"{"enabled":false}"#,
             r#"{"enabled":null}"#,
             r#"{"enabled":"true"}"#,
@@ -54,8 +68,6 @@ mod tests {
             files::atomic(&engine.data.join("options.json"), options.as_bytes()).unwrap();
             assert!(disabled(&engine), "{options}");
         }
-        files::atomic(&engine.data.join("options.json"), br#"{"enabled":true}"#).unwrap();
-        assert!(!disabled(&engine));
     }
     #[test]
     fn empty_tokens_cannot_acknowledge_shutdown() {

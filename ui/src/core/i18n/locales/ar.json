@@ -59,7 +59,18 @@
     "license": "الترخيص",
     "acknowledgements": "شكر وتقدير",
     "trickyAddon": "مدير Tricky Store منقول عن Tricky Addon من تطوير KOWX712.",
-    "aospKeybox": "صندوق مفاتيح AOSP المضمّن هو مفتاح التصديق المرجعي من system/keymaster في AOSP."
+    "aospKeybox": "صندوق مفاتيح AOSP المضمّن هو مفتاح التصديق المرجعي من system/keymaster في AOSP.",
+    "updates": "التحديثات",
+    "updateHelp": "تحقق على GitHub من توفر إصدار أحدث من Sky Integrity Suite وثبّته عبر مدير الروت. يلزم إعادة التشغيل بعد ذلك.",
+    "updateChannel": "قناة التحديث",
+    "channelStable": "مستقر",
+    "channelCanary": "Canary (ليلي)",
+    "checkUpdates": "التحقق من التحديثات",
+    "installUpdate": "تثبيت التحديث",
+    "currentVersion": "الإصدار المثبّت: {version}",
+    "newVersion": "يتوفر تحديث: {version}",
+    "upToDate": "أنت على أحدث إصدار.",
+    "updateInstalled": "تم تثبيت التحديث. أعد التشغيل للإنهاء."
   },
   "files": {
     "title": "اختيار ملف",

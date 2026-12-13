@@ -512,6 +512,31 @@ jobs:
           python3 scripts/supply_chain/release.py
           --provenance "${PROVENANCE_BUNDLE}" --sbom-bundle "${SBOM_BUNDLE}"
           --channel "${RELEASE_CHANNEL}"
+      - name: Point updateJson at the new stable release for OTA
+        if: inputs.stable && steps.publish-release.outcome == 'success'
+        run: |
+          export OTA_VERSION="$(sed -n 's/^version=//p' module/module.prop)"
+          export OTA_CODE="$(sed -n 's/^versionCode=//p' module/module.prop)"
+          python3 -c '
+          import json, os
+          version = os.environ["OTA_VERSION"]
+          document = {
+              "versionCode": int(os.environ["OTA_CODE"]),
+              "version": version,
+              "zipUrl": f"https://github.com/AltafYafai/Sky-Integrity-Suite/releases/download/v{version}/sky-integrity-suite-{version}.zip",
+              "changelog": "https://raw.githubusercontent.com/AltafYafai/Sky-Integrity-Suite/main/CHANGELOG.md",
+          }
+          open("update.json", "w").write(json.dumps(document, indent=2) + "\n")
+          '
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          if git diff --cached --quiet; then
+            echo "update.json already advertises v${OTA_VERSION}"
+          else
+            git commit -m "chore: point OTA updateJson at v${OTA_VERSION}"
+            git push origin "HEAD:refs/heads/main"
+          fi
       - name: Notify Telegram with module or release link
         if: steps.publish-release.outcome == 'success' && (github.event_name == 'push' || inputs.stable)
         env:

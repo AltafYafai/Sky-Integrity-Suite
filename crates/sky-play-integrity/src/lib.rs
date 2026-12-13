@@ -58,6 +58,7 @@ pub enum Command {
     TaskStatus(Input),
     TaskCancel(Input),
     Restart,
+    BootRefresh,
     Diagnose,
 }
 
@@ -100,6 +101,7 @@ fn run(command: Command, ctx: &Context) -> CommandResult {
         Command::TaskStatus(v) => ("task-status", "play-integrity.task-status", Some(v)),
         Command::TaskCancel(v) => ("task-cancel", "play-integrity.task-cancel", Some(v)),
         Command::Restart => ("restart", "play-integrity.restart", None),
+        Command::BootRefresh => ("boot-refresh", "play-integrity.boot-refresh", None),
         Command::Diagnose => ("diagnose", "play-integrity.diagnose", None),
     };
     let result = (|| -> Result<Value> {

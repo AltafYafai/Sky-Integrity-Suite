@@ -253,5 +253,7 @@
     "details": "提供元の詳細",
     "revision": "ソースのコミット",
     "preparing": "設定を準備中…"
-  }
+  },
+  "bootRefresh": "今すぐフィンガープリントを更新",
+  "bootRefreshed": "フィンガープリントを更新し、Play Integrity プロセスを再起動しました。"
 }

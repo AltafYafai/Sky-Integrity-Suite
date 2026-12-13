@@ -21,7 +21,7 @@ const installed: KeyboxInstall = {
   backup_path: "/data/misc/keystore/omk/keybox.xml.bak",
   size: 2048,
   source: "local",
-  summary: { keyboxes: 1, has_ecdsa: true, has_rsa: false, chain_lengths: [3] },
+  summary: { keyboxes: 1, has_ecdsa: true, has_rsa: false, chain_lengths: [3], level: "tee" },
 }
 
 const cleanups: (() => void)[] = []

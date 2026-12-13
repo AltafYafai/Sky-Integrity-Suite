@@ -42,6 +42,23 @@
   build time and HMA-OSS is managed from the WebUI instead. Manager apps
   installed by earlier builds are left untouched.
 
+### Automation and updates
+
+- Play Integrity engine is now enabled by default (unless explicitly
+  disabled or emergency-stopped). At every boot, the saved fingerprint
+  configuration is kept and Play Integrity processes are restarted; with
+  no saved configuration, the latest Pixel build is fetched, applied,
+  and the processes restarted. The same refresh is available manually
+  from the engine power card.
+- The keybox is re-fetched from the first configured provider (the
+  bundled default repo) at every boot; failures keep the installed
+  keybox. The Keybox page now reports the installed keybox's validity
+  and certification level (StrongBox/TEE/software) from its leaf
+  attestation extension.
+- OTA updates from GitHub: stable releases now stamp `update.json`
+  automatically, and Settings gained an Updates card that checks the
+  stable/canary channels and installs through the root manager.
+
 ## 0.2.2-Stable - 2026-11-09
 
 ### Lite

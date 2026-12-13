@@ -86,6 +86,11 @@ pub enum KeyboxCommand {
     Generate,
     /// Download a keybox from a URL and install it.
     Fetch(FetchArgs),
+    /// Fetch and install a keybox from the first configured provider.
+    /// Runs unattended at every boot; failures leave the installed
+    /// keybox untouched because installation only happens after a
+    /// successful fetch and validation.
+    AutoFetch,
     /// Manage custom keybox providers.
     Providers {
         #[command(subcommand)]
@@ -221,6 +226,9 @@ async fn keybox_command(command: KeyboxCommand, ctx: &Context) -> CommandResult 
         KeyboxCommand::Fetch(args) => fetch(ctx, &args)
             .await
             .into_command("tricky-store.keybox.fetch", code_of),
+        KeyboxCommand::AutoFetch => auto_fetch(ctx)
+            .await
+            .into_command("tricky-store.keybox.auto-fetch", code_of),
         KeyboxCommand::Providers { command } => provider_command(command, ctx),
     }
 }
@@ -278,6 +286,12 @@ fn generate(ctx: &Context) -> Result<keybox::KeyboxInstallData> {
 async fn fetch(ctx: &Context, args: &FetchArgs) -> Result<keybox::KeyboxInstallData> {
     let content = keybox::fetch(&args.url, &args.decode).await?;
     keybox::install(ctx, &content, "url")
+}
+
+async fn auto_fetch(ctx: &Context) -> Result<keybox::KeyboxInstallData> {
+    let provider = providers::first(ctx)?;
+    let content = keybox::fetch(&provider.url, &provider.decode).await?;
+    keybox::install(ctx, &content, &format!("auto:{}", provider.name))
 }
 
 fn read_stdin_json<T: DeserializeOwned>(stdin_json: bool) -> Result<T> {

@@ -161,6 +161,16 @@ export const integrityApi = {
     skyd(command("task-start"), { input: { strong, match_device }, schema: taskSchema }),
   taskStatus: (id: string) => skyd(command("task-status"), { input: { id }, schema: taskSchema }),
   taskCancel: (id: string) => skyd(command("task-cancel"), { input: { id }, schema: taskSchema }),
+  bootRefresh: () =>
+    skyd(command("boot-refresh"), {
+      schema: z.object({
+        skipped: z.boolean(),
+        refreshed: z.boolean().optional(),
+        kept_saved: z.boolean().optional(),
+        reason: z.string().optional(),
+        build: z.string().optional(),
+      }),
+    }),
   restart: () =>
     skyd(command("restart"), {
       schema: z.object({
