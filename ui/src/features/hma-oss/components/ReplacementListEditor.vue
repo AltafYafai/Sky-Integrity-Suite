@@ -30,7 +30,7 @@ const pickImOpen = ref(false)
 watch(
   () => open.value,
   (isOpen) => {
-    if (isOpen) list.value = structuredClone(props.items) as HmaReplacement[]
+    if (isOpen) list.value = JSON.parse(JSON.stringify(props.items)) as HmaReplacement[]
   },
   { immediate: true },
 )

@@ -50,7 +50,7 @@ const { t, dynamic } = useHmaI18n()
 const presets = usePresetsQuery()
 
 const enabled = ref(false)
-const working = ref<HmaAppConfig>(structuredClone(DEFAULT_APP_CONFIG))
+const working = ref<HmaAppConfig>(JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG)) as HmaAppConfig)
 const confirmRemove = ref(false)
 const replacementsOpen = ref(false)
 
@@ -169,7 +169,7 @@ watch(
   (name) => {
     if (!name) return
     enabled.value = props.initialEnabled
-    working.value = structuredClone(props.initial ?? DEFAULT_APP_CONFIG)
+    working.value = JSON.parse(JSON.stringify(props.initial ?? DEFAULT_APP_CONFIG)) as HmaAppConfig
   },
   { immediate: true },
 )
@@ -210,7 +210,7 @@ function removeConfirmed() {
 function save() {
   emit("save", {
     enabled: enabled.value,
-    config: structuredClone(working.value),
+    config: JSON.parse(JSON.stringify(working.value)) as HmaAppConfig,
   })
   open.value = false
 }

@@ -51,7 +51,7 @@ watch(
   (isOpen) => {
     if (!isOpen) return
     templateName.value = props.name ?? ""
-    items.value = structuredClone(props.initial ?? []) as HmaReplacement[]
+    items.value = JSON.parse(JSON.stringify(props.initial ?? [])) as HmaReplacement[]
     appliedList.value = [...props.appliedInitial]
   },
   { immediate: true },
