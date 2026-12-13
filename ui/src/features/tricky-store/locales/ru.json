@@ -65,18 +65,7 @@
     "repoTitle": "Репозиторий keybox",
     "omkCompatibilityTitle": "Совместимость keybox с OMK",
     "omkCompatibilityDescription": "Старые сборки OMK требуют EC и RSA в keybox. Файлы только с EC, включая экспорт RKP, требуют поддержки из коммита b12557c; при отсутствии RSA используется встроенная цепочка RSA AOSP. Нельзя автоматически проверить поддержку в установленной сборке. Продолжить установку?",
-    "continueInstall": "Продолжить установку",
-    "level": "Уровень сертификации",
-    "levelStrongbox": "StrongBox",
-    "levelTee": "TEE (аппаратный)",
-    "levelSoftware": "Программный",
-    "levelUnknown": "Неизвестно",
-    "validity": "Действительность",
-    "valid": "Действителен",
-    "invalid": "Недействителен",
-    "rootKind": "Корень цепочки",
-    "rootHardware": "Аппаратный корень аттестации",
-    "rootSoftware": "Программный корень аттестации"
+    "continueInstall": "Продолжить установку"
   },
   "policy": {
     "none": "У активного модуля нет политики по умолчанию.",

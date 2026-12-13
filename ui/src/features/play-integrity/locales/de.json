@@ -253,7 +253,5 @@
     "details": "Quelldetails",
     "revision": "Quell-Commit",
     "preparing": "Konfiguration wird vorbereitet…"
-  },
-  "bootRefresh": "Fingerabdruck jetzt aktualisieren",
-  "bootRefreshed": "Fingerabdruck aktualisiert und Play-Integrity-Prozesse neu gestartet."
+  }
 }

@@ -35,43 +35,14 @@ pub fn apply(ctx: &Context) -> Result<AutoApplyData> {
 
     let user_packages = normalize_packages(packages::list(PackageFilter::User));
 
-    // First run records the baseline so pre-existing user apps are not
-    // mass-added, but the core Play apps are targeted immediately:
-    // without them a fetched keybox signs nothing and integrity fails.
+    // First run just records the baseline so pre-existing apps are not mass-added.
     if !state.auto.baseline_initialized {
         state.auto.known_user_apps = user_packages;
         state.auto.baseline_initialized = true;
-        let mut added = Vec::new();
-        if let Ok((_, adapter)) = active_adapter(&ctx.sysroot)
-            && let Ok(mut config) = adapter.read(&ctx.sysroot)
-        {
-            let installed: std::collections::BTreeSet<String> =
-                normalize_packages(packages::list(PackageFilter::System))
-                    .into_iter()
-                    .chain(state.auto.known_user_apps.iter().cloned())
-                    .collect();
-            for package in crate::state::DEFAULT_SYSTEM_APPS {
-                if installed.contains(*package)
-                    && !config
-                        .targets
-                        .iter()
-                        .any(|target| target.package_name == *package)
-                {
-                    config.targets.push(TargetEntry {
-                        package_name: (*package).to_string(),
-                        mode: TargetMode::Auto,
-                    });
-                    added.push((*package).to_string());
-                }
-            }
-            if !added.is_empty() {
-                let _ = adapter.write(&ctx.sysroot, &config);
-            }
-        }
         state.save(&ctx.paths)?;
         return Ok(AutoApplyData {
             enabled: true,
-            added,
+            added: Vec::new(),
             target_count: 0,
         });
     }

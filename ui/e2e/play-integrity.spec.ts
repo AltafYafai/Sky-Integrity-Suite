@@ -43,8 +43,7 @@ test("previews arbitrary configuration before applying and exposes GPL notices",
   )
   await page.getByRole("button", { name: "Preview changes", exact: true }).click()
   await expect(page.getByRole("cell", { name: "EXTRA", exact: true })).toBeVisible()
-  // The suggested patch is preselected so the patch level matches the fingerprint.
-  await expect(page.getByLabel(/Also apply this keystore patch policy/)).toBeChecked()
+  await expect(page.getByLabel(/Also apply this keystore patch policy/)).not.toBeChecked()
   await page.getByRole("button", { name: "Apply configuration", exact: true }).click()
   await expect(page.getByLabel("Configuration", { exact: true })).toHaveValue(/EXTRA=preserved/)
   await page.getByRole("button", { name: "GPLv3", exact: true }).click()

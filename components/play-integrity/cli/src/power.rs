@@ -22,8 +22,6 @@ pub fn disabled(engine: &Engine) -> bool {
     if gated(engine) {
         return true;
     }
-    // Manual enable only: the engine stays off until the user
-    // explicitly enables it. The emergency-stop gate above also wins.
     match files::json_file(&engine.data.join("options.json")) {
         Ok(value) if value.is_object() => value.get("enabled").is_none_or(|v| v != true),
         _ => true,

@@ -113,15 +113,12 @@ pub fn request(ctx: &Context, operation: &str, input: &Value) -> Result<Value> {
             ctx.sysroot.path("/data/adb/play-integrity"),
         )
         .env("PIF_ENGINE_SYSROOT", ctx.sysroot.root());
-    // Boot refresh fetches the Pixel catalog over the network before
-    // applying, so it gets a longer budget than local operations.
-    let timeout = if operation == "boot-refresh" {
-        Duration::from_secs(60)
-    } else {
-        Duration::from_secs(15)
-    };
-    let (status, stdout, stderr) = exchange(command, &serde_json::to_vec(input)?, timeout)
-        .with_context(|| format!("engine {}", executable.display()))?;
+    let (status, stdout, stderr) = exchange(
+        command,
+        &serde_json::to_vec(input)?,
+        Duration::from_secs(15),
+    )
+    .with_context(|| format!("engine {}", executable.display()))?;
     let response: Value = serde_json::from_slice(&stdout).with_context(|| {
         format!(
             "invalid engine response: {}",

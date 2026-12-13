@@ -164,14 +164,7 @@ function installed(source: string) {
     backup_path: "/data/adb/tricky_store/keybox.xml.bak",
     size: 4096,
     source,
-    summary: {
-      keyboxes: 1,
-      has_ecdsa: true,
-      has_rsa: true,
-      chain_lengths: [3, 3],
-      level: "tee",
-      root_kind: "hardware",
-    },
+    summary: { keyboxes: 1, has_ecdsa: true, has_rsa: true, chain_lengths: [3, 3] },
   }
 }
 
@@ -236,9 +229,6 @@ const mock: MockModule = {
               exists: true,
               size: 4096,
               modified_unix: keyboxModified,
-              level: "tee",
-              root_kind: "hardware",
-              valid: true,
             }
           : null,
         packages: MOCK_PACKAGES.map((entry) => ({
@@ -285,7 +275,6 @@ const mock: MockModule = {
         throw new MockFailure("download_failed", "download failed: HTTP 404")
       return installed("url")
     },
-    "tricky-store.keybox.auto-fetch": () => installed("auto:Addon"),
     "tricky-store.keybox.providers.list": () => providers,
     "tricky-store.keybox.providers.save": (_args, _flags, input) => {
       const next = input as Provider[]

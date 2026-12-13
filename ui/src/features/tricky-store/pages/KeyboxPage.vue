@@ -14,19 +14,6 @@ import { useStatusQuery } from "../queries"
 const { t } = useTrickyI18n()
 const status = useStatusQuery()
 
-const levelKeys = {
-  strongbox: "keybox.levelStrongbox",
-  tee: "keybox.levelTee",
-  software: "keybox.levelSoftware",
-  unknown: "keybox.levelUnknown",
-} as const
-
-const rootKeys = {
-  hardware: "keybox.rootHardware",
-  software: "keybox.rootSoftware",
-  unknown: "keybox.levelUnknown",
-} as const
-
 const rows = computed(() => {
   const keybox = status.data.value?.keybox
   if (!keybox?.exists) return []
@@ -34,18 +21,6 @@ const rows = computed(() => {
     { label: t("keybox.path"), value: keybox.path, mono: true, copy: true },
     { label: t("keybox.size"), value: formatBytes(keybox.size) },
     { label: t("keybox.modified"), value: formatDateTime(keybox.modified_unix) },
-    {
-      label: t("keybox.level"),
-      value: t(levelKeys[keybox.level as keyof typeof levelKeys] ?? "keybox.levelUnknown"),
-    },
-    {
-      label: t("keybox.rootKind"),
-      value: t(rootKeys[keybox.root_kind as keyof typeof rootKeys] ?? "keybox.levelUnknown"),
-    },
-    {
-      label: t("keybox.validity"),
-      value: keybox.valid ? t("keybox.valid") : t("keybox.invalid"),
-    },
   ]
 })
 </script>

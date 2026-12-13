@@ -253,7 +253,5 @@
     "details": "출처 세부 정보",
     "revision": "소스 커밋",
     "preparing": "설정 준비 중…"
-  },
-  "bootRefresh": "지금 지문 새로 고침",
-  "bootRefreshed": "지문을 새로 고치고 Play Integrity 프로세스를 다시 시작했습니다."
+  }
 }

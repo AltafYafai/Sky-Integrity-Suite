@@ -163,12 +163,21 @@ test("prepares three overrides in a draft and shows pending process activation a
   await page.getByRole("button", { name: "Preview changes", exact: true }).click()
   await expect(page.getByRole("cell", { name: "spoofVendingBuild", exact: true })).toBeVisible()
   await page.getByRole("button", { name: "Apply configuration", exact: true }).click()
-  // Apply now enables the engine and restarts PI processes itself;
-  // with the preselected patch a reboot may still be pending, so
-  // accept either activation notice here and on the Status page.
-  await expect(page.getByText(/Configuration saved\./).first()).toBeVisible()
+  await expect(
+    page
+      .getByText("Configuration saved. Restart PI processes to load the new values.", {
+        exact: true,
+      })
+      .first(),
+  ).toBeVisible()
   await page.getByRole("link", { name: "Status", exact: true }).click()
-  await expect(page.getByText(/Configuration saved\./).first()).toBeVisible()
+  await expect(
+    page
+      .getByText("Configuration saved. Restart PI processes to load the new values.", {
+        exact: true,
+      })
+      .first(),
+  ).toBeVisible()
 })
 
 test("partition changes require another preview before synchronization", async ({ page, open }) => {

@@ -253,7 +253,5 @@
     "details": "Détails de la source",
     "revision": "Commit source",
     "preparing": "Préparation de la configuration…"
-  },
-  "bootRefresh": "Actualiser l'empreinte maintenant",
-  "bootRefreshed": "Empreinte actualisée et processus Play Integrity redémarrés."
+  }
 }

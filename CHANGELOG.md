@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Play Integrity engine, TrickyStore management, and their WebUI pages
+  are reverted to the canary 174 code (`966b207`): canary keybox
+  handling, canary apply flow, and no automatic profile/mode changes.
+
 ## 1.0.3 - 2026-12-13
 
 ### Play Integrity fixes

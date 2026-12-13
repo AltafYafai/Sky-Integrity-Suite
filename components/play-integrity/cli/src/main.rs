@@ -184,7 +184,6 @@ async fn main() {
                     "pixel-preview" => pixel::preview(&engine, &request),
                     "pixel-archive-catalog" => pixel_archive::catalog(&engine).await,
                     "pixel-archive-preview" => pixel_archive::preview(&engine, &request).await,
-                    "boot-refresh" => pixel::boot_refresh(&engine).await,
                     _ => operations::run(&engine, &operation, request),
                 }
             }

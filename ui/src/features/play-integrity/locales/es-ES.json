@@ -253,7 +253,5 @@
     "details": "Detalles de la fuente",
     "revision": "Commit de origen",
     "preparing": "Preparando configuración…"
-  },
-  "bootRefresh": "Actualizar huella ahora",
-  "bootRefreshed": "Huella actualizada y procesos de Play Integrity reiniciados."
+  }
 }

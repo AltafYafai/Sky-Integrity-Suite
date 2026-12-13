@@ -53,15 +53,7 @@ const statusSchema = z.object({
   }),
   config_error: z.string().nullable(),
   keybox: z
-    .object({
-      path: z.string(),
-      exists: z.boolean(),
-      size: z.number(),
-      modified_unix: z.number(),
-      level: z.string().catch("unknown"),
-      root_kind: z.string().catch("unknown"),
-      valid: z.boolean().catch(false),
-    })
+    .object({ path: z.string(), exists: z.boolean(), size: z.number(), modified_unix: z.number() })
     .nullable(),
   packages: z.array(
     z.object({
@@ -109,8 +101,6 @@ const installSchema = z.object({
     has_ecdsa: z.boolean(),
     has_rsa: z.boolean(),
     chain_lengths: z.array(z.number()),
-    level: z.string().catch("unknown"),
-    root_kind: z.string().catch("unknown"),
   }),
 })
 export type KeyboxInstall = z.infer<typeof installSchema>
@@ -170,7 +160,6 @@ export const trickyStoreApi = {
   keyboxGenerate: () => skyd(keybox("generate"), { schema: installSchema }),
   keyboxFetch: (url: string, decode = "") =>
     skyd(keybox("fetch", "--url", url, "--decode", decode), { schema: installSchema }),
-  keyboxAutoFetch: () => skyd(keybox("auto-fetch"), { schema: installSchema }),
 
   providers: () => skyd(keybox("providers", "list"), { schema: providersSchema }),
   saveProviders: (providers: Provider[]) =>

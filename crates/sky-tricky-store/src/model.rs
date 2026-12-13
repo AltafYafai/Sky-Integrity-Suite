@@ -199,14 +199,6 @@ pub struct KeyboxStatus {
     pub exists: bool,
     pub size: u64,
     pub modified_unix: u64,
-    /// Certification level (`strongbox`/`tee`/`software`/`unknown`)
-    /// from the installed keybox's leaf attestation extension.
-    pub level: String,
-    /// Chain root kind (`hardware`/`software`/`unknown`); STRONG
-    /// integrity requires the hardware attestation root.
-    pub root_kind: String,
-    /// Whether the installed file parses as a structurally valid keybox.
-    pub valid: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]

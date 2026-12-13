@@ -65,18 +65,7 @@
     "repoTitle": "Keybox リポジトリ",
     "omkCompatibilityTitle": "OMK keybox の互換性",
     "omkCompatibilityDescription": "旧版 OMK では keybox に EC と RSA の両方が必要です。RKP のエクスポートなど EC のみのファイルには、コミット b12557c の対応を含むビルドが必要です。RSA がない場合は内蔵の AOSP RSA 証明書チェーンが使われます。現在のビルドの対応状況は自動確認できません。インストールを続けますか？",
-    "continueInstall": "インストールを続行",
-    "level": "認定レベル",
-    "levelStrongbox": "StrongBox",
-    "levelTee": "TEE（ハードウェア）",
-    "levelSoftware": "ソフトウェア",
-    "levelUnknown": "不明",
-    "validity": "有効性",
-    "valid": "有効",
-    "invalid": "無効",
-    "rootKind": "チェーンルート",
-    "rootHardware": "ハードウェア証明ルート",
-    "rootSoftware": "ソフトウェア証明ルート"
+    "continueInstall": "インストールを続行"
   },
   "policy": {
     "none": "使用中のモジュールにはデフォルトのポリシーがありません。",

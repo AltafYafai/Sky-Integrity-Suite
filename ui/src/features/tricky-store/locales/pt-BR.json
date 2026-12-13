@@ -65,18 +65,7 @@
     "repoTitle": "Repositório de keyboxes",
     "omkCompatibilityTitle": "Compatibilidade do keybox com OMK",
     "omkCompatibilityDescription": "Versões antigas do OMK exigem EC e RSA no keybox. Arquivos apenas EC, como exportações RKP, precisam do suporte do commit b12557c; sem RSA, é usada a cadeia RSA AOSP incluída. Não é possível verificar automaticamente o suporte da versão instalada. Continuar a instalação?",
-    "continueInstall": "Continuar instalação",
-    "level": "Nível de certificação",
-    "levelStrongbox": "StrongBox",
-    "levelTee": "TEE (hardware)",
-    "levelSoftware": "Software",
-    "levelUnknown": "Desconhecido",
-    "validity": "Validade",
-    "valid": "Válido",
-    "invalid": "Inválido",
-    "rootKind": "Raiz da cadeia",
-    "rootHardware": "Raiz de atestado de hardware",
-    "rootSoftware": "Raiz de atestado de software"
+    "continueInstall": "Continuar instalação"
   },
   "policy": {
     "none": "O módulo ativo não tem política padrão.",

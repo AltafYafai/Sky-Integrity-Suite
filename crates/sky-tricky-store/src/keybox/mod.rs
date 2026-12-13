@@ -15,14 +15,9 @@ use sky_core::{
 
 use crate::{
     error::TrickyError,
-    model::{Backend, KeyboxStatus, TargetEntry, TargetMode},
+    model::{Backend, KeyboxStatus},
     service::active_adapter,
 };
-
-/// Play services and the Play Store must be targets for a keybox to
-/// sign their attestations; fetching a keybox without them is the
-/// most common reason integrity still fails afterwards.
-const CORE_TARGETS: [&str; 2] = ["com.google.android.gms", "com.android.vending"];
 
 pub mod decode;
 pub mod generate;
@@ -45,26 +40,12 @@ pub struct KeyboxInstallData {
 }
 
 pub fn status(sysroot: &Sysroot, device_path: &str) -> KeyboxStatus {
-    let host_path = sysroot.path(device_path);
-    let metadata = fs::metadata(&host_path).ok();
-    let exists = metadata.as_ref().is_some_and(fs::Metadata::is_file);
-    // Classify the installed keybox for the certification display;
-    // an unreadable or malformed file reports unknown/invalid.
-    let (level, root_kind, valid) = match fs::read_to_string(&host_path) {
-        Ok(text) => match validate::validate(&text) {
-            Ok(summary) => (summary.level, summary.root_kind, true),
-            Err(_) => ("unknown".to_string(), "unknown".to_string(), false),
-        },
-        Err(_) => ("unknown".to_string(), "unknown".to_string(), false),
-    };
+    let metadata = fs::metadata(sysroot.path(device_path)).ok();
     KeyboxStatus {
         path: device_path.to_owned(),
-        exists,
+        exists: metadata.as_ref().is_some_and(fs::Metadata::is_file),
         size: metadata.as_ref().map_or(0, fs::Metadata::len),
         modified_unix: metadata.as_ref().map_or(0, modified_unix),
-        level,
-        root_kind,
-        valid,
     }
 }
 
@@ -82,10 +63,6 @@ pub fn install(ctx: &Context, content: &str, source: &str) -> Result<KeyboxInsta
     if !existed {
         set_mode(&host_path, 0o644);
     }
-    ensure_core_targets(adapter.as_ref(), &ctx.sysroot);
-    if detection.backend == Backend::TeeSimulator {
-        ensure_generation_mode(&ctx.sysroot, &summary);
-    }
 
     Ok(KeyboxInstallData {
         backend: detection.backend,
@@ -95,87 +72,6 @@ pub fn install(ctx: &Context, content: &str, source: &str) -> Result<KeyboxInsta
         source: source.to_owned(),
         summary,
     })
-}
-
-/// Best-effort: make sure Play services and the Play Store are in the
-/// backend's target list so the new keybox actually signs their
-/// attestations. Failures never fail the keybox installation itself.
-fn ensure_core_targets(adapter: &dyn crate::adapters::ConfigAdapter, sysroot: &Sysroot) {
-    let Ok(mut config) = adapter.read(sysroot) else {
-        return;
-    };
-    let mut changed = false;
-    for package in CORE_TARGETS {
-        if !config
-            .targets
-            .iter()
-            .any(|target| target.package_name == package)
-        {
-            config.targets.push(TargetEntry {
-                package_name: package.to_string(),
-                mode: TargetMode::Auto,
-            });
-            changed = true;
-        }
-    }
-    if changed {
-        let _ = adapter.write(sysroot, &config);
-    }
-}
-
-/// TEESimulator patch mode re-signs the real device attestation, so
-/// on an unlocked bootloader STRONG can never pass there no matter
-/// which keybox is installed. When a hardware-root TEE/StrongBox
-/// keybox lands, switch the profiles serving Play services/Store to
-/// generation mode, which mints the attestation from the keybox.
-/// Direct JSON edit: everything else in config.json is preserved.
-fn ensure_generation_mode(sysroot: &Sysroot, summary: &KeyboxSummary) {
-    if summary.root_kind != "hardware" || !matches!(summary.level.as_str(), "tee" | "strongbox") {
-        return;
-    }
-    let path = sysroot.path("/data/adb/teesim/config.json");
-    let Ok(raw) = fs::read_to_string(&path) else {
-        return;
-    };
-    let Ok(mut root) = serde_json::from_str::<serde_json::Value>(&raw) else {
-        return;
-    };
-    if !generation_profiles(&mut root) {
-        return;
-    }
-    let Ok(body) = serde_json::to_string_pretty(&root) else {
-        return;
-    };
-    let _ = write_bytes_preserving(&path, body.as_bytes());
-}
-
-/// Sets `mode: generation` on every profile serving the core Play
-/// apps. Returns whether anything changed.
-fn generation_profiles(root: &mut serde_json::Value) -> bool {
-    let Some(profiles) = root
-        .get_mut("profiles")
-        .and_then(serde_json::Value::as_object_mut)
-    else {
-        return false;
-    };
-    let mut changed = false;
-    for profile in profiles.values_mut() {
-        let Some(profile) = profile.as_object_mut() else {
-            continue;
-        };
-        let serves_core = profile
-            .get("apps")
-            .and_then(serde_json::Value::as_array)
-            .is_some_and(|apps| {
-                apps.iter()
-                    .any(|app| app.as_str().is_some_and(|pkg| CORE_TARGETS.contains(&pkg)))
-            });
-        if serves_core && profile.get("mode") != Some(&serde_json::json!("generation")) {
-            profile.insert("mode".to_string(), serde_json::json!("generation"));
-            changed = true;
-        }
-    }
-    changed
 }
 
 /// What each daemon's own keybox loader accepts, so an unusable file never replaces a
@@ -238,26 +134,6 @@ mod tests {
     use crate::model::Backend;
 
     #[test]
-    fn generation_profiles_only_touch_core_profiles() {
-        let mut root = serde_json::json!({
-            "version": 1,
-            "profiles": {
-                "default": { "mode": "patch", "apps": ["com.google.android.gms"], "keep": 1 },
-                "bank": { "mode": "generation", "apps": ["com.example.bank"] },
-                "other": { "apps": ["com.android.vending"] }
-            }
-        });
-        assert!(super::generation_profiles(&mut root));
-        let profiles = root["profiles"].as_object().unwrap();
-        assert_eq!(profiles["default"]["mode"], "generation");
-        assert_eq!(profiles["default"]["keep"], 1);
-        assert_eq!(profiles["bank"]["mode"], "generation");
-        assert_eq!(profiles["other"]["mode"], "generation");
-        // Idempotent: a second pass changes nothing.
-        assert!(!super::generation_profiles(&mut root));
-    }
-
-    #[test]
     fn aosp_keybox_is_accepted_by_every_backend() {
         let summary = validate::validate(AOSP_KEYBOX).unwrap();
         for backend in [
@@ -281,8 +157,6 @@ mod tests {
             has_rsa,
             chain_lengths,
             counts_declared_correctly: true,
-            level: "unknown".to_string(),
-            root_kind: "unknown".to_string(),
         }
     }
 

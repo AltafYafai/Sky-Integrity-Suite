@@ -65,18 +65,7 @@
     "repoTitle": "Repositori keybox",
     "omkCompatibilityTitle": "Kompatibilitas keybox OMK",
     "omkCompatibilityDescription": "Build OMK lama memerlukan EC dan RSA dalam keybox. Berkas khusus EC, termasuk ekspor RKP, memerlukan dukungan dari commit b12557c; jika RSA tidak ada, rantai RSA AOSP bawaan digunakan. Dukungan build yang terpasang tidak dapat diverifikasi otomatis. Lanjutkan pemasangan?",
-    "continueInstall": "Lanjutkan pemasangan",
-    "level": "Tingkat sertifikasi",
-    "levelStrongbox": "StrongBox",
-    "levelTee": "TEE (perangkat keras)",
-    "levelSoftware": "Perangkat lunak",
-    "levelUnknown": "Tidak diketahui",
-    "validity": "Validitas",
-    "valid": "Valid",
-    "invalid": "Tidak valid",
-    "rootKind": "Akar rantai",
-    "rootHardware": "Akar atestasi perangkat keras",
-    "rootSoftware": "Akar atestasi perangkat lunak"
+    "continueInstall": "Lanjutkan pemasangan"
   },
   "policy": {
     "none": "Modul yang aktif tidak memiliki kebijakan default.",

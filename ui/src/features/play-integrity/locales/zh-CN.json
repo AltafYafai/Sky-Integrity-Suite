@@ -253,7 +253,5 @@
     "details": "来源详情",
     "revision": "来源提交版本",
     "preparing": "正在准备配置…"
-  },
-  "bootRefresh": "立即刷新指纹",
-  "bootRefreshed": "指纹已刷新，Play Integrity 进程已重启。"
+  }
 }

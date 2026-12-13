@@ -153,7 +153,7 @@ pub fn active(engine: &Engine) -> Result<bool> {
         && conflicts(engine).is_empty()
         && (opts["mode"] == "scripts-only" || configured(engine)?))
 }
-pub(crate) fn configured(engine: &Engine) -> Result<bool> {
+fn configured(engine: &Engine) -> Result<bool> {
     let current = config::current(engine)?;
     Ok(current["entries"]
         .as_object()
@@ -208,7 +208,7 @@ fn prepare(engine: &Engine, input: &Value) -> Result<Value> {
     )?;
     Ok(json!({"backup":token}))
 }
-pub(crate) fn apply(engine: &Engine, input: &Value) -> Result<Value> {
+fn apply(engine: &Engine, input: &Value) -> Result<Value> {
     let _lock = files::Lock::acquire(&engine.data)?;
     let preview = config::preview(engine, input)?;
     if input["revision"] != preview["revision"] {
@@ -284,7 +284,7 @@ fn restore(engine: &Engine, input: &Value) -> Result<Value> {
     })?;
     Ok(json!({"config":config::current(engine)?,"restart_required":true}))
 }
-pub(crate) fn save_options(engine: &Engine, input: &Value) -> Result<Value> {
+fn save_options(engine: &Engine, input: &Value) -> Result<Value> {
     if input["enabled"] == false {
         let result = crate::shutdown::stop(engine)?;
         let mut opts = options(engine).unwrap_or_else(|_| json!({"enabled":false,"mode":"full","skipdelprop":false,"skippersistprop":false,"skipmatchdevice":false}));
@@ -341,7 +341,7 @@ pub(crate) fn save_options(engine: &Engine, input: &Value) -> Result<Value> {
     opts["enabled"] = json!(!crate::power::disabled(engine));
     Ok(json!({"options":opts,"reboot_required":true}))
 }
-pub(crate) fn restart(engine: &Engine) -> Result<Value> {
+fn restart(engine: &Engine) -> Result<Value> {
     if engine.sysroot != std::path::Path::new("/") {
         bail!("process restart requires a live device");
     }
@@ -440,30 +440,6 @@ pub fn stage(engine: &Engine, phase: &str) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[tokio::test]
-    async fn boot_refresh_skips_when_disabled_or_scripts_only_without_config() {
-        let temporary = tempfile::tempdir().unwrap();
-        let engine = Engine {
-            data: temporary.path().join("data"),
-            module: temporary.path().join("module/play-integrity"),
-            sysroot: temporary.path().join("sys"),
-        };
-        // Explicitly disabled by the user: never auto-refresh.
-        files::atomic(&engine.data.join("options.json"), br#"{"enabled":false}"#).unwrap();
-        let result = crate::pixel::boot_refresh(&engine).await.unwrap();
-        assert_eq!(result["skipped"], true);
-        assert_eq!(result["reason"], "engine-disabled");
-        // scripts-only without a saved configuration: nothing to fetch.
-        files::atomic(
-            &engine.data.join("options.json"),
-            br#"{"enabled":true,"mode":"scripts-only"}"#,
-        )
-        .unwrap();
-        let result = crate::pixel::boot_refresh(&engine).await.unwrap();
-        assert_eq!(result["skipped"], true);
-        assert_eq!(result["reason"], "scripts-only-without-configuration");
-    }
-
     #[test]
     fn root_manager_flags_release_scripts_without_changing_saved_enable_intent() {
         let temporary = tempfile::tempdir().unwrap();

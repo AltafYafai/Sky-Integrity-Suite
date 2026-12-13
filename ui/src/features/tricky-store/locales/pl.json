@@ -65,18 +65,7 @@
     "repoTitle": "Repozytorium keyboxów",
     "omkCompatibilityTitle": "Zgodność keyboxa z OMK",
     "omkCompatibilityDescription": "Starsze kompilacje OMK wymagają w pliku keybox zarówno kluczy EC, jak i RSA. Pliki zawierające wyłącznie EC (w tym eksporty RKP) wymagają wsparcia dodanego w commicie b12557c; brakujące RSA korzysta wtedy z dołączonego łańcucha AOSP RSA. Nie można automatycznie zweryfikować wsparcia dla zainstalowanej kompilacji. Kontynuować instalację?",
-    "continueInstall": "Kontynuuj instalację",
-    "level": "Poziom certyfikacji",
-    "levelStrongbox": "StrongBox",
-    "levelTee": "TEE (sprzętowy)",
-    "levelSoftware": "Oprogramowanie",
-    "levelUnknown": "Nieznany",
-    "validity": "Ważność",
-    "valid": "Ważny",
-    "invalid": "Nieważny",
-    "rootKind": "Korzeń łańcucha",
-    "rootHardware": "Sprzętowy korzeń atestacji",
-    "rootSoftware": "Programowy korzeń atestacji"
+    "continueInstall": "Kontynuuj instalację"
   },
   "policy": {
     "none": "Aktywny moduł nie ma domyślnej zasady.",
