@@ -25,6 +25,16 @@ export default defineFeature({
       meta: title("nav.templates"),
     },
     {
+      path: "presets",
+      component: () => import("./pages/PresetsPage.vue"),
+      meta: title("navPresets"),
+    },
+    {
+      path: "bulk",
+      component: () => import("./pages/BulkPage.vue"),
+      meta: title("navBulk"),
+    },
+    {
       path: "settings",
       component: () => import("./pages/SettingsPage.vue"),
       meta: title("nav.settings"),
@@ -33,6 +43,21 @@ export default defineFeature({
       path: "logs",
       component: () => import("./pages/LogsPage.vue"),
       meta: title("nav.logs"),
+    },
+    {
+      path: "backup",
+      component: () => import("./pages/BackupPage.vue"),
+      meta: title("navBackup"),
+    },
+    {
+      path: "fix",
+      component: () => import("./pages/FixPage.vue"),
+      meta: title("navFix"),
+    },
+    {
+      path: "about",
+      component: () => import("./pages/AboutPage.vue"),
+      meta: title("navAbout"),
     },
   ],
   messages: localeFiles(import.meta.glob("./locales/*.json")),

@@ -5,6 +5,14 @@ import { RouterLink } from "vue-router"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import ConfirmDialog from "@/core/components/ConfirmDialog.vue"
 import KeyValueList from "@/core/components/KeyValueList.vue"
 import QueryState from "@/core/components/QueryState.vue"
@@ -13,13 +21,15 @@ import { notifySuccess } from "@/core/notify"
 
 import { hmaOssApi } from "../api"
 import { useHmaI18n } from "../i18n"
-import { CONFIG_KEY, STATUS_KEY, useStatusQuery } from "../queries"
+import { CONFIG_KEY, STATUS_KEY, useDiagnoseQuery, useStatusQuery } from "../queries"
 
 const { t } = useHmaI18n()
 const client = useQueryClient()
 const status = useStatusQuery()
-const confirmEnable = ref(false)
+const diagnose = useDiagnoseQuery()
+const confirmDisable = ref(false)
 const confirmRestore = ref(false)
+const howToUseOpen = ref(false)
 
 const data = computed(() => status.data.value)
 const workModeKey = computed(() => {
@@ -49,6 +59,7 @@ const rows = computed(() => {
     },
     { label: t("scopedApps"), value: current.scoped_apps },
     { label: t("templatesCount"), value: current.templates },
+    { label: t("filterTotal"), value: current.filter_total },
     {
       label: t("configVersion"),
       value: current.config_version ?? "—",
@@ -63,6 +74,7 @@ const mismatch = computed(
     data.value.config_version !== null &&
     data.value.config_version !== data.value.expected_config_version,
 )
+const conflicts = computed(() => diagnose.data.value?.conflicts ?? [])
 
 const toggleModule = useMutation({
   mutationFn: (enabled: boolean) => hmaOssApi.setModuleEnabled(enabled),
@@ -83,15 +95,20 @@ const restore = useMutation({
 })
 
 function toggleModuleClick() {
-  if (data.value?.module.enabled) confirmEnable.value = true
+  if (data.value?.module.enabled) confirmDisable.value = true
   else toggleModule.mutate(true)
 }
 
 const links = [
-  { to: "/hma-oss/apps", key: "nav.apps" },
-  { to: "/hma-oss/templates", key: "nav.templates" },
-  { to: "/hma-oss/settings", key: "nav.settings" },
+  { to: "/hma-oss/apps", key: "manageApps" },
+  { to: "/hma-oss/templates", key: "manageTemplates" },
+  { to: "/hma-oss/presets", key: "managePresets" },
+  { to: "/hma-oss/bulk", key: "navBulk" },
   { to: "/hma-oss/logs", key: "nav.logs" },
+  { to: "/hma-oss/backup", key: "navBackup" },
+  { to: "/hma-oss/fix", key: "navFix" },
+  { to: "/hma-oss/settings", key: "nav.settings" },
+  { to: "/hma-oss/about", key: "navAbout" },
 ] as const
 </script>
 
@@ -115,6 +132,9 @@ const links = [
             <Badge v-if="data.module.pending_update" variant="outline">
               {{ t("pendingUpdate") }}
             </Badge>
+            <Badge v-if="conflicts.length" variant="destructive">
+              {{ t("fixTitle") }}: {{ conflicts.length }}
+            </Badge>
           </div>
           <p v-if="mismatch" class="text-destructive mt-3 text-sm leading-6">
             {{
@@ -134,14 +154,22 @@ const links = [
 
         <SectionCard>
           <div class="flex flex-col gap-2">
+            <Button variant="outline" class="justify-start" @click="howToUseOpen = true">
+              {{ t("howToUse") }}
+            </Button>
             <Button
               v-for="link in links"
               :key="link.to"
               variant="outline"
-              class="justify-start"
+              class="justify-between"
               as-child
             >
-              <RouterLink :to="link.to">{{ t(link.key) }}</RouterLink>
+              <RouterLink :to="link.to">
+                <span>{{ t(link.key) }}</span>
+                <Badge v-if="link.to === '/hma-oss/fix' && conflicts.length" variant="destructive">
+                  {{ conflicts.length }}
+                </Badge>
+              </RouterLink>
             </Button>
           </div>
         </SectionCard>
@@ -168,8 +196,24 @@ const links = [
       </div>
     </QueryState>
 
+    <Dialog v-model:open="howToUseOpen">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{{ t("howToUse") }}</DialogTitle>
+          <DialogDescription class="flex flex-col gap-3 whitespace-pre-line">
+            <span>{{ t("howToUse1") }}</span>
+            <span>{{ t("howToUse2") }}</span>
+            <span>{{ t("howToUse3") }}</span>
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button @click="howToUseOpen = false">{{ t("okBtn") }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
     <ConfirmDialog
-      v-model:open="confirmEnable"
+      v-model:open="confirmDisable"
       :title="t('disableModule')"
       :description="t('disableModuleConfirm')"
       :confirm-label="t('disableModule')"

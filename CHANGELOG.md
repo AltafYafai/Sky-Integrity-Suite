@@ -15,9 +15,16 @@
 
 ### HMA-OSS management
 
-- Manage the bundled HMA-OSS module from the menu: service status, per-app
-  hiding rules, templates, global settings, runtime logs and module
-  enable/disable, editing the same `config.json` the manager app uses.
+- Manage the bundled HMA-OSS module from the menu with the same options as
+  the upstream manager app: service status, per-app hiding rules (work mode,
+  spoofing, templates/presets, extra settings, restricted Zygote
+  permissions, launch helpers), template and settings-template management
+  with rename/applied-app syncing, preset catalogs with detected membership,
+  the bulk config wizard, full settings (default config, disabled hooks,
+  data isolation, logging), tabbed logs and filter statistics, backup &
+  restore with subset selection and merge modes, prune/reset/clean-env
+  service actions, and legacy-module migration — editing the same
+  `config.json` the manager app uses.
 
 ### Zygisk status
 

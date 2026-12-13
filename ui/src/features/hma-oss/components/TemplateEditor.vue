@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { Search } from "@lucide/vue"
 import { computed, ref, watch } from "vue"
 
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   Drawer,
   DrawerContent,
@@ -13,76 +11,74 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer"
 import { Input } from "@/components/ui/input"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
 import ConfirmDialog from "@/core/components/ConfirmDialog.vue"
 
 import type { HmaApp, HmaTemplate } from "../api"
 import { useHmaI18n } from "../i18n"
+import AppMultiSelect, { type MultiSelectItem } from "./AppMultiSelect.vue"
 
 const props = defineProps<{
-  /** Existing template name, or `null` when creating. */
   name: string | null
+  isWhitelist: boolean
   initial: HmaTemplate | null
+  existingNames: readonly string[]
   apps: readonly HmaApp[]
   labels: ReadonlyMap<string, string>
+  scopedCandidates: readonly { packageName: string; label: string }[]
+  appliedInitial: readonly string[]
 }>()
 const open = defineModel<boolean>("open", { required: true })
 const emit = defineEmits<{
-  save: [name: string, template: HmaTemplate]
+  save: [
+    request: {
+      old_name: string | null
+      name: string
+      is_whitelist: boolean
+      app_list: string[]
+      applied_packages: string[]
+    },
+  ]
   remove: []
 }>()
 const { t } = useHmaI18n()
 const confirmRemove = ref(false)
 
 const templateName = ref("")
-const isWhitelist = ref(false)
-const selected = ref<Set<string>>(new Set())
-const query = ref("")
+const targetList = ref<string[]>([])
+const appliedList = ref<string[]>([])
+const picking = ref<"target" | "applied" | null>(null)
 
 watch(
-  () => open.value && props.name,
-  () => {
+  () => open.value,
+  (isOpen) => {
+    if (!isOpen) return
     templateName.value = props.name ?? ""
-    isWhitelist.value = props.initial?.is_whitelist ?? false
-    selected.value = new Set(props.initial?.app_list ?? [])
-    query.value = ""
+    targetList.value = [...(props.initial?.app_list ?? [])]
+    appliedList.value = [...props.appliedInitial]
   },
   { immediate: true },
 )
 
-const visibleApps = computed(() => {
-  const needle = query.value.trim().toLowerCase()
-  return props.apps
-    .filter(
-      (app) =>
-        !needle ||
-        app.package_name.toLowerCase().includes(needle) ||
-        (props.labels.get(app.package_name) ?? "").toLowerCase().includes(needle),
-    )
-    .sort((a, b) => {
-      const aSelected = selected.value.has(a.package_name)
-      const bSelected = selected.value.has(b.package_name)
-      return aSelected === bSelected
-        ? a.package_name.localeCompare(b.package_name)
-        : aSelected
-          ? -1
-          : 1
-    })
+const duplicate = computed(() => {
+  const name = templateName.value.trim()
+  return name.length > 0 && name !== props.name && props.existingNames.includes(name)
 })
 
-// Packages in the template but no longer installed stay listed so they can be kept.
-const orphaned = computed(() =>
-  [...selected.value].filter((pkg) => !props.apps.some((app) => app.package_name === pkg)),
+const appItems = computed<MultiSelectItem[]>(() =>
+  props.apps.map((app) => ({
+    id: app.package_name,
+    label: props.labels.get(app.package_name) ?? app.package_name,
+    sub: app.package_name,
+  })),
 )
-
-function toggle(pkg: string, checked: boolean | "indeterminate") {
-  const next = new Set(selected.value)
-  if (checked === true) next.add(pkg)
-  else next.delete(pkg)
-  selected.value = next
-}
+const scopedItems = computed<MultiSelectItem[]>(() =>
+  props.scopedCandidates.map((candidate) => ({
+    id: candidate.packageName,
+    label: candidate.label,
+    sub: candidate.packageName,
+  })),
+)
 
 function removeConfirmed() {
   emit("remove")
@@ -91,10 +87,13 @@ function removeConfirmed() {
 
 function save() {
   const name = templateName.value.trim()
-  if (!name) return
-  emit("save", name, {
-    is_whitelist: isWhitelist.value,
-    app_list: [...selected.value].sort(),
+  if (!name || duplicate.value) return
+  emit("save", {
+    old_name: props.name,
+    name,
+    is_whitelist: props.isWhitelist,
+    app_list: [...targetList.value],
+    applied_packages: [...appliedList.value],
   })
   open.value = false
 }
@@ -106,65 +105,36 @@ function save() {
       <div class="mx-auto flex min-h-0 w-full max-w-lg flex-col">
         <DrawerHeader>
           <DrawerTitle>{{ props.name ? t("editTemplate") : t("createTemplate") }}</DrawerTitle>
-          <DrawerDescription>{{ t("templatesHelp") }}</DrawerDescription>
+          <DrawerDescription>
+            {{ props.isWhitelist ? t("whitelist") : t("blacklist") }}
+          </DrawerDescription>
         </DrawerHeader>
 
-        <div class="flex min-h-0 flex-col gap-5 overflow-y-auto px-4 pb-2">
+        <div class="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-2">
           <div class="flex flex-col gap-2">
             <Label for="hma-template-name">{{ t("templateName") }}</Label>
             <Input
               id="hma-template-name"
               v-model="templateName"
-              :disabled="props.name !== null"
               maxlength="64"
+              :aria-invalid="duplicate"
             />
+            <p v-if="duplicate" class="text-destructive text-xs">
+              {{ t("templateNameExists") }}
+            </p>
           </div>
-
-          <div class="flex items-center justify-between gap-3">
-            <Label for="hma-template-mode">{{ t("useWhitelist") }}</Label>
-            <Switch id="hma-template-mode" v-model="isWhitelist" />
-          </div>
-
-          <div class="flex flex-col gap-2">
-            <Label>{{ t("selectApps") }} · {{ selected.size }}</Label>
-            <InputGroup>
-              <InputGroupAddon><Search /></InputGroupAddon>
-              <InputGroupInput
-                v-model="query"
-                :placeholder="t('searchApps')"
-                :aria-label="t('searchApps')"
-              />
-            </InputGroup>
-            <div class="flex max-h-72 flex-col gap-1 overflow-y-auto">
-              <label
-                v-for="pkg in orphaned"
-                :key="pkg"
-                class="flex cursor-pointer items-center gap-2.5 py-1 text-sm"
-              >
-                <Checkbox
-                  :model-value="selected.has(pkg)"
-                  @update:model-value="toggle(pkg, $event)"
-                />
-                <span class="min-w-0 flex-1 truncate font-mono text-xs">{{ pkg }}</span>
-              </label>
-              <label
-                v-for="app in visibleApps"
-                :key="app.package_name"
-                class="flex cursor-pointer items-center gap-2.5 py-1 text-sm"
-              >
-                <Checkbox
-                  :model-value="selected.has(app.package_name)"
-                  @update:model-value="toggle(app.package_name, $event)"
-                />
-                <span class="min-w-0 flex-1 truncate">
-                  {{ labels.get(app.package_name) ?? app.package_name }}
-                  <span class="text-muted-foreground block truncate font-mono text-xs">
-                    {{ app.package_name }}
-                  </span>
-                </span>
-              </label>
-            </div>
-          </div>
+          <Button variant="outline" class="justify-between" @click="picking = 'target'">
+            <span>
+              {{
+                props.isWhitelist
+                  ? t("templateAppsVisible", { count: targetList.length })
+                  : t("templateAppsInvisible", { count: targetList.length })
+              }}
+            </span>
+          </Button>
+          <Button variant="outline" class="justify-between" @click="picking = 'applied'">
+            <span>{{ t("templateApplied", { count: appliedList.length }) }}</span>
+          </Button>
         </div>
 
         <DrawerFooter class="flex-row flex-wrap justify-between">
@@ -174,12 +144,31 @@ function save() {
           <span v-else />
           <div class="flex gap-2">
             <Button variant="outline" @click="open = false">{{ t("cancel") }}</Button>
-            <Button :disabled="!templateName.trim()" @click="save">{{ t("save") }}</Button>
+            <Button :disabled="!templateName.trim() || duplicate" @click="save">
+              {{ t("save") }}
+            </Button>
           </div>
         </DrawerFooter>
       </div>
     </DrawerContent>
   </Drawer>
+
+  <AppMultiSelect
+    :open="picking === 'target'"
+    :title="t('selectApps')"
+    :items="appItems"
+    :checked="targetList"
+    @update:checked="targetList = $event"
+    @update:open="(value) => (picking = value ? picking : null)"
+  />
+  <AppMultiSelect
+    :open="picking === 'applied'"
+    :title="t('templateAppliedApps')"
+    :items="scopedItems"
+    :checked="appliedList"
+    @update:checked="appliedList = $event"
+    @update:open="(value) => (picking = value ? picking : null)"
+  />
 
   <ConfirmDialog
     v-if="props.name"

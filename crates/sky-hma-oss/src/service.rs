@@ -12,8 +12,8 @@ use sky_platform::{
 use crate::{
     config, fail,
     model::{
-        AppData, ConfigData, EXPECTED_CONFIG_VERSION, LogsData, MANAGER_PACKAGE, MODULE_ID,
-        ModuleState, StatusData,
+        AppData, ConfigData, EXPECTED_CONFIG_VERSION, MANAGER_PACKAGE, MODULE_ID, ModuleState,
+        StatusData,
     },
 };
 
@@ -69,7 +69,7 @@ fn bundled_version(ctx: &Context) -> Option<String> {
         .map(ToString::to_string)
 }
 
-fn work_mode(dir: Option<&Path>) -> String {
+pub(crate) fn work_mode(dir: Option<&Path>) -> String {
     let Some(dir) = dir else {
         return "unknown".into();
     };
@@ -125,6 +125,15 @@ pub fn status(ctx: &Context) -> Result<StatusData> {
         scoped_apps: scoped,
         templates,
         settings_templates,
+        filter_total: dir
+            .as_deref()
+            .and_then(|dir| crate::diagnostics::read_stats(dir).ok())
+            .map_or(0, |stats| stats.total),
+        system_app_data_isolation: Some(parse_bool_prop("persist.zygote.app_data_isolation", true)),
+        system_vold_data_isolation: Some(parse_bool_prop(
+            "persist.sys.vold_app_data_isolation_enabled",
+            false,
+        )),
     })
 }
 
@@ -158,7 +167,7 @@ pub fn config_data(ctx: &Context) -> Result<ConfigData> {
     }
 }
 
-fn installed(ctx: &Context) -> bool {
+pub(crate) fn installed(ctx: &Context) -> bool {
     module_state(&ctx.sysroot).installed
 }
 
@@ -207,33 +216,17 @@ pub fn set_module_enabled(ctx: &Context, enabled: bool) -> Result<crate::model::
     })
 }
 
-pub fn logs(ctx: &Context, lines: usize) -> Result<LogsData> {
-    let lines = lines.clamp(1, 1000);
-    let Some(dir) = config::locate(&ctx.sysroot) else {
-        return Ok(LogsData {
-            lines: Vec::new(),
-            total_lines: 0,
-        });
-    };
-    let path = dir.join("log/runtime.log");
-    let Ok(text) = fs::read_to_string(&path) else {
-        return Ok(LogsData {
-            lines: Vec::new(),
-            total_lines: 0,
-        });
-    };
-    let total_lines = text.lines().count();
-    let tail: Vec<String> = text
-        .lines()
-        .rev()
-        .take(lines)
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .into_iter()
-        .rev()
-        .collect();
-    Ok(LogsData {
-        lines: tail,
-        total_lines,
-    })
+fn parse_bool_prop(name: &str, default: bool) -> bool {
+    match sky_platform::props::get(name).trim() {
+        "true" => true,
+        "false" => false,
+        _ => default,
+    }
 }
+
+pub use crate::diagnostics::{
+    app_launch, app_users, backup_export, clean_env, config_import, diagnose, hooks_data,
+    input_methods, logs, logs_clear, migrate_conflict, presets_data, prune, reset, scope_bulk_set,
+    settings_keys, settings_template_delete, settings_template_save, stats, stats_clear,
+    template_save, uninstall_conflict,
+};

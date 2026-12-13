@@ -1,7 +1,6 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 /// `CONFIG_VERSION` of the bundled HMA-OSS release (oss-179,
 /// `components/hma-oss/build.gradle.kts`). Bump together with the pin.
@@ -36,6 +35,11 @@ pub struct StatusData {
     pub templates: usize,
     pub settings_templates: usize,
     pub backup_present: bool,
+    /// Total filtered requests recorded in `filter_count.json`.
+    pub filter_total: u64,
+    /// System-property data-isolation defaults (`None` when unreadable).
+    pub system_app_data_isolation: Option<bool>,
+    pub system_vold_data_isolation: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -60,7 +64,7 @@ pub struct ConfigData {
     pub templates: BTreeMap<String, TemplateView>,
     pub settings_templates: BTreeMap<String, Vec<ReplacementView>>,
     pub scope: BTreeMap<String, AppConfigView>,
-    pub disabled_hooks: usize,
+    pub disabled_hooks: Vec<HookItem>,
 }
 
 impl Default for ConfigData {
@@ -80,7 +84,7 @@ impl Default for ConfigData {
             templates: BTreeMap::new(),
             settings_templates: BTreeMap::new(),
             scope: BTreeMap::new(),
-            disabled_hooks: 0,
+            disabled_hooks: Vec::new(),
         }
     }
 }
@@ -96,6 +100,30 @@ pub struct ReplacementView {
     pub name: String,
     pub value: Option<String>,
     pub database: String,
+    pub connect_to_hook: bool,
+}
+
+/// One settings replacement as stored in `settingsTemplates`/`extraSettings`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReplacementItemInput {
+    pub name: String,
+    #[serde(default)]
+    pub value: Option<String>,
+    #[serde(default = "default_database")]
+    pub database: String,
+    #[serde(default)]
+    pub connect_to_hook: bool,
+}
+
+fn default_database() -> String {
+    "global".to_string()
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct HookItem {
+    pub class_name: String,
+    pub method_name: String,
+    pub argument_count: i64,
 }
 
 /// Typed view of one Kotlin `JsonConfig.AppConfig`. Fields this UI does not
@@ -115,7 +143,7 @@ pub struct AppConfigView {
     pub apply_presets: Vec<String>,
     pub apply_setting_templates: Vec<String>,
     pub apply_settings_presets: Vec<String>,
-    pub extra_settings: Value,
+    pub extra_settings: Vec<ReplacementView>,
     pub extra_app_list: Vec<String>,
     pub extra_opposite_app_list: Vec<String>,
 }
@@ -135,7 +163,7 @@ impl Default for AppConfigView {
             apply_presets: Vec::new(),
             apply_setting_templates: Vec::new(),
             apply_settings_presets: Vec::new(),
-            extra_settings: Value::Object(Default::default()),
+            extra_settings: Vec::new(),
             extra_app_list: Vec::new(),
             extra_opposite_app_list: Vec::new(),
         }
@@ -154,7 +182,12 @@ pub struct AppConfigPatch {
     pub exclude_target_installation_source: Option<bool>,
     pub invert_activity_launch_protection: Option<bool>,
     pub exclude_vold_isolation: Option<bool>,
+    pub restricted_zygote_permissions: Option<Vec<String>>,
     pub apply_templates: Option<Vec<String>>,
+    pub apply_presets: Option<Vec<String>>,
+    pub apply_setting_templates: Option<Vec<String>>,
+    pub apply_settings_presets: Option<Vec<String>>,
+    pub extra_settings: Option<Vec<ReplacementItemInput>>,
     pub extra_app_list: Option<Vec<String>>,
     pub extra_opposite_app_list: Option<Vec<String>>,
 }
@@ -183,16 +216,161 @@ pub struct SettingsPatch {
     pub alt_app_data_isolation: Option<bool>,
     pub alt_vold_app_data_isolation: Option<bool>,
     pub skip_system_app_data_isolation: Option<bool>,
+    /// `null` clears the default config, an object merges into it.
+    pub default_config: Option<Option<AppConfigPatch>>,
+    pub disabled_hooks: Option<Vec<HookItem>>,
+    pub ignored_packages_for_presets: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ScopeBulkRequest {
+    pub packages: Vec<String>,
+    /// Full replacement config (fields overlay the Kotlin defaults);
+    /// `null` removes each app's rule.
+    pub config: Option<AppConfigPatch>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct TemplateSaveRequest {
+    /// Previous name when renaming; `None` or equal to `name` for no rename.
+    pub old_name: Option<String>,
+    pub name: String,
+    pub is_whitelist: bool,
+    pub app_list: Vec<String>,
+    #[serde(default)]
+    pub applied_packages: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SettingsTemplateSaveRequest {
+    pub old_name: Option<String>,
+    pub name: String,
+    pub items: Vec<ReplacementItemInput>,
+    #[serde(default)]
+    pub applied_packages: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct BackupExportRequest {
+    pub include_settings: bool,
+    #[serde(default)]
+    pub trim: bool,
+    pub apps: Option<Vec<String>>,
+    pub templates: Option<Vec<String>>,
+    pub settings_templates: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ConfigImportRequest {
+    pub content: String,
+    pub include_settings: bool,
+    #[serde(default)]
+    pub overwrite_apps: bool,
+    #[serde(default)]
+    pub overwrite_templates: bool,
+    #[serde(default)]
+    pub overwrite_settings_templates: bool,
+    #[serde(default)]
+    pub trim: bool,
+    pub apps: Option<Vec<String>>,
+    pub templates: Option<Vec<String>>,
+    pub settings_templates: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PruneData {
+    pub config: ConfigData,
+    pub removed_scope: usize,
+    pub removed_entries: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CleanEnvData {
+    pub removed_dirs: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct StatsEntry {
+    pub package_name: String,
+    pub total: u64,
+    pub package_manager: u64,
+    pub activity_launch: u64,
+    pub installer: u64,
+    pub settings: u64,
+    pub others: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct StatsData {
+    pub entries: Vec<StatsEntry>,
+    pub total: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct LogEntry {
+    pub level: String,
+    pub date: String,
+    pub tag: String,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct LogsDataV2 {
+    pub entries: Vec<LogEntry>,
+    pub total_entries: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DiagnoseData {
+    pub conflicts: Vec<String>,
+    pub work_mode: String,
+    pub config_version: Option<i64>,
+    pub expected_config_version: i64,
+    pub data_dir: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct HooksData {
+    pub hooks: Vec<HookView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct HookView {
+    pub class_name: String,
+    pub method_name: String,
+    pub argument_count: i64,
+    pub disabled: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AppPresetView {
+    pub name: String,
+    pub packages: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SettingsPresetView {
+    pub name: String,
+    pub items: Vec<ReplacementView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PresetsData {
+    pub app_presets: Vec<AppPresetView>,
+    pub settings_presets: Vec<SettingsPresetView>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct AppLaunchRequest {
+    pub package: String,
+    #[serde(default)]
+    pub force_stop: bool,
+    #[serde(default)]
+    pub user: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ModuleToggleData {
     pub module: ModuleState,
     pub reboot_required: bool,
-}
-
-#[derive(Debug, Clone, Serialize)]
-pub struct LogsData {
-    pub lines: Vec<String>,
-    pub total_lines: usize,
 }

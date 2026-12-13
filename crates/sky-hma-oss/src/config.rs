@@ -11,12 +11,12 @@ use sky_core::{Sysroot, fs as core_fs};
 use crate::{
     fail,
     model::{
-        AppConfigPatch, AppConfigView, ConfigData, EXPECTED_CONFIG_VERSION, ReplacementView,
-        ScopeSetRequest, SettingsPatch, TemplateSetRequest, TemplateView,
+        AppConfigPatch, ConfigData, EXPECTED_CONFIG_VERSION, ScopeSetRequest, SettingsPatch,
+        TemplateSetRequest,
     },
 };
 
-const DATA_PREFIX: &str = "hide_my_applist";
+pub(crate) const DATA_PREFIX: &str = "hide_my_applist";
 /// Deterministic directory created on first write when the HMA service has
 /// not created its own yet; the service adopts any `hide_my_applist*` dir.
 const CREATED_DIR: &str = "hide_my_applist_skyintegritysuite";
@@ -101,7 +101,7 @@ fn install_writable_dir(dir: &Path) -> Result<()> {
 
 /// Backs up the current config and writes the new one in place, preserving
 /// the file's owner and mode for the system_server reader.
-fn write(dir: &Path, value: &Value) -> Result<()> {
+pub(crate) fn write(dir: &Path, value: &Value) -> Result<()> {
     let path = config_path(dir);
     if path.exists() {
         core_fs::backup_copy(&path)?;
@@ -115,7 +115,7 @@ fn write(dir: &Path, value: &Value) -> Result<()> {
 }
 
 /// Locates (or, when the module is installed, creates) the data directory.
-fn writable_dir(sysroot: &Sysroot, module_installed: bool) -> Result<PathBuf> {
+pub(crate) fn writable_dir(sysroot: &Sysroot, module_installed: bool) -> Result<PathBuf> {
     if let Some(dir) = locate(sysroot) {
         return Ok(dir);
     }
@@ -131,7 +131,10 @@ fn writable_dir(sysroot: &Sysroot, module_installed: bool) -> Result<PathBuf> {
     Ok(dir)
 }
 
-fn object_mut<'a>(value: &'a mut Value, key: &str) -> Result<&'a mut Map<String, Value>> {
+pub(crate) fn object_mut<'a>(
+    value: &'a mut Value,
+    key: &str,
+) -> Result<&'a mut Map<String, Value>> {
     let slot = value
         .as_object_mut()
         .ok_or_else(|| fail("config_invalid", "configuration is not a JSON object"))?
@@ -143,7 +146,7 @@ fn object_mut<'a>(value: &'a mut Value, key: &str) -> Result<&'a mut Map<String,
     Ok(slot.as_object_mut().expect("object just ensured"))
 }
 
-fn string_list(value: &Value, key: &str) -> Vec<String> {
+pub(crate) fn string_list(value: &Value, key: &str) -> Vec<String> {
     value
         .get(key)
         .and_then(Value::as_array)
@@ -157,135 +160,11 @@ fn string_list(value: &Value, key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn bool_at(value: &Value, key: &str, fallback: bool) -> bool {
+pub(crate) fn bool_at(value: &Value, key: &str, fallback: bool) -> bool {
     value.get(key).and_then(Value::as_bool).unwrap_or(fallback)
 }
 
-fn app_view(value: &Value) -> AppConfigView {
-    let defaults = AppConfigView::default();
-    AppConfigView {
-        use_whitelist: bool_at(value, "useWhitelist", defaults.use_whitelist),
-        exclude_system_apps: bool_at(value, "excludeSystemApps", defaults.exclude_system_apps),
-        hide_installation_source: bool_at(
-            value,
-            "hideInstallationSource",
-            defaults.hide_installation_source,
-        ),
-        hide_system_installation_source: bool_at(
-            value,
-            "hideSystemInstallationSource",
-            defaults.hide_system_installation_source,
-        ),
-        exclude_target_installation_source: bool_at(
-            value,
-            "excludeTargetInstallationSource",
-            defaults.exclude_target_installation_source,
-        ),
-        invert_activity_launch_protection: bool_at(
-            value,
-            "invertActivityLaunchProtection",
-            defaults.invert_activity_launch_protection,
-        ),
-        exclude_vold_isolation: bool_at(
-            value,
-            "excludeVoldIsolation",
-            defaults.exclude_vold_isolation,
-        ),
-        restricted_zygote_permissions: string_list(value, "restrictedZygotePermissions"),
-        apply_templates: string_list(value, "applyTemplates"),
-        apply_presets: string_list(value, "applyPresets"),
-        apply_setting_templates: string_list(value, "applySettingTemplates"),
-        apply_settings_presets: string_list(value, "applySettingsPresets"),
-        extra_settings: value
-            .get("extraSettings")
-            .cloned()
-            .unwrap_or_else(|| Value::Object(Map::new())),
-        extra_app_list: string_list(value, "extraAppList"),
-        extra_opposite_app_list: string_list(value, "extraOppositeAppList"),
-    }
-}
-
-/// Converts a stored config object into the typed view the UI consumes.
-pub fn view(value: &Value) -> ConfigData {
-    let mut data = ConfigData {
-        config_version: value.get("configVersion").and_then(Value::as_i64),
-        detail_log: bool_at(value, "detailLog", false),
-        error_only_log: bool_at(value, "errorOnlyLog", false),
-        max_log_size: u32::try_from(
-            value
-                .get("maxLogSize")
-                .and_then(Value::as_u64)
-                .unwrap_or(512),
-        )
-        .unwrap_or(512),
-        force_mount_data: bool_at(value, "forceMountData", true),
-        disable_activity_launch_protection: bool_at(
-            value,
-            "disableActivityLaunchProtection",
-            false,
-        ),
-        alt_app_data_isolation: bool_at(value, "altAppDataIsolation", false),
-        alt_vold_app_data_isolation: bool_at(value, "altVoldAppDataIsolation", false),
-        skip_system_app_data_isolation: bool_at(value, "skipSystemAppDataIsolation", true),
-        default_config: value
-            .get("defaultConfig")
-            .filter(|v| !v.is_null())
-            .map(app_view),
-        ignored_packages_for_presets: string_list(value, "ignoredPackagesForPresets"),
-        ..ConfigData::default()
-    };
-    if let Some(templates) = value.get("templates").and_then(Value::as_object) {
-        for (name, template) in templates {
-            data.templates.insert(
-                name.clone(),
-                TemplateView {
-                    is_whitelist: bool_at(template, "isWhitelist", false),
-                    app_list: string_list(template, "appList"),
-                },
-            );
-        }
-    }
-    if let Some(templates) = value.get("settingsTemplates").and_then(Value::as_object) {
-        for (name, template) in templates {
-            let items = template
-                .get("settingsList")
-                .and_then(Value::as_array)
-                .map(|list| {
-                    list.iter()
-                        .filter_map(|item| {
-                            let name = item.get("name").and_then(Value::as_str)?;
-                            Some(ReplacementView {
-                                name: name.to_string(),
-                                value: item
-                                    .get("value")
-                                    .and_then(Value::as_str)
-                                    .map(ToString::to_string),
-                                database: item
-                                    .get("database")
-                                    .and_then(Value::as_str)
-                                    .unwrap_or("global")
-                                    .to_string(),
-                            })
-                        })
-                        .collect()
-                })
-                .unwrap_or_default();
-            data.settings_templates.insert(name.clone(), items);
-        }
-    }
-    if let Some(scope) = value.get("scope").and_then(Value::as_object) {
-        for (package, app) in scope {
-            data.scope.insert(package.clone(), app_view(app));
-        }
-    }
-    data.disabled_hooks = value
-        .get("disabledHooks")
-        .and_then(Value::as_array)
-        .map_or(0, Vec::len);
-    data
-}
-
-fn validate_package(package: &str) -> Result<()> {
+pub(crate) fn validate_package(package: &str) -> Result<()> {
     ensure!(
         !package.is_empty()
             && package.len() <= 255
@@ -297,14 +176,14 @@ fn validate_package(package: &str) -> Result<()> {
     Ok(())
 }
 
-fn validate_packages(packages: &[String]) -> Result<()> {
+pub(crate) fn validate_packages(packages: &[String]) -> Result<()> {
     for package in packages {
         validate_package(package)?;
     }
     Ok(())
 }
 
-fn validate_template_name(name: &str) -> Result<()> {
+pub(crate) fn validate_template_name(name: &str) -> Result<()> {
     let name = name.trim();
     ensure!(
         !name.is_empty() && name.len() <= 64 && name.chars().all(|c| !c.is_control()),
@@ -313,7 +192,7 @@ fn validate_template_name(name: &str) -> Result<()> {
     Ok(())
 }
 
-fn default_app_object() -> Value {
+pub(crate) fn default_app_object() -> Value {
     serde_json::json!({
         "useWhitelist": false,
         "excludeSystemApps": true,
@@ -333,7 +212,7 @@ fn default_app_object() -> Value {
     })
 }
 
-fn apply_patch(app: &mut Value, patch: &AppConfigPatch) -> Result<()> {
+pub(crate) fn apply_patch(app: &mut Value, patch: &AppConfigPatch) -> Result<()> {
     if !app.is_object() {
         *app = default_app_object();
     }
@@ -367,15 +246,62 @@ fn apply_patch(app: &mut Value, patch: &AppConfigPatch) -> Result<()> {
             );
         }
     };
+    set_list(
+        "restrictedZygotePermissions",
+        &patch.restricted_zygote_permissions,
+    );
     set_list("applyTemplates", &patch.apply_templates);
+    set_list("applyPresets", &patch.apply_presets);
+    set_list("applySettingTemplates", &patch.apply_setting_templates);
+    set_list("applySettingsPresets", &patch.apply_settings_presets);
     set_list("extraAppList", &patch.extra_app_list);
     set_list("extraOppositeAppList", &patch.extra_opposite_app_list);
+    if let Some(items) = &patch.extra_settings {
+        validate_replacements(items)?;
+        object.insert(
+            "extraSettings".to_string(),
+            serde_json::json!({ "settingsList": replacements_value(items) }),
+        );
+    }
     Ok(())
+}
+
+pub fn validate_replacements(items: &[crate::model::ReplacementItemInput]) -> Result<()> {
+    for item in items {
+        ensure!(
+            !item.name.trim().is_empty() && item.name.len() <= 255,
+            fail("invalid_input", "settings replacement name is required")
+        );
+        ensure!(
+            ["global", "secure", "system"].contains(&item.database.as_str()),
+            fail(
+                "invalid_input",
+                format!("unknown settings database: {}", item.database)
+            )
+        );
+    }
+    Ok(())
+}
+
+pub(crate) fn replacements_value(items: &[crate::model::ReplacementItemInput]) -> Value {
+    Value::Array(
+        items
+            .iter()
+            .map(|item| {
+                serde_json::json!({
+                    "name": item.name,
+                    "value": item.value,
+                    "database": item.database,
+                    "connectToHook": item.connect_to_hook,
+                })
+            })
+            .collect(),
+    )
 }
 
 /// Read-modify-write the config: re-reads the file for every mutation so
 /// edits made by the manager app since the UI last loaded are preserved.
-fn mutate(
+pub(crate) fn mutate(
     sysroot: &Sysroot,
     module_installed: bool,
     change: impl FnOnce(&mut Value) -> Result<()>,
@@ -412,19 +338,35 @@ pub fn scope_set(
     for name in request.patch.apply_templates.as_deref().unwrap_or(&[]) {
         validate_template_name(name)?;
     }
+    for name in request
+        .patch
+        .apply_setting_templates
+        .as_deref()
+        .unwrap_or(&[])
+    {
+        validate_template_name(name)?;
+    }
     mutate(sysroot, module_installed, |value| {
-        if let Some(templates) = request.patch.apply_templates.as_deref() {
-            for name in templates {
-                ensure!(
-                    value
-                        .get("templates")
-                        .and_then(Value::as_object)
-                        .is_some_and(|map| map.contains_key(name)),
-                    fail(
-                        "invalid_input",
-                        format!("unknown template referenced by scope update: {name}")
-                    )
-                );
+        for (refs, map_key) in [
+            (request.patch.apply_templates.as_deref(), "templates"),
+            (
+                request.patch.apply_setting_templates.as_deref(),
+                "settingsTemplates",
+            ),
+        ] {
+            if let Some(names) = refs {
+                for name in names {
+                    ensure!(
+                        value
+                            .get(map_key)
+                            .and_then(Value::as_object)
+                            .is_some_and(|map| map.contains_key(name)),
+                        fail(
+                            "invalid_input",
+                            format!("unknown template referenced by scope update: {name}")
+                        )
+                    );
+                }
             }
         }
         let scope = object_mut(value, "scope")?;
@@ -500,9 +442,23 @@ pub fn settings_set(
 ) -> Result<ConfigData> {
     if let Some(max_log_size) = patch.max_log_size {
         ensure!(
-            (16..=4096).contains(&max_log_size),
-            fail("invalid_input", "max_log_size must be between 16 and 4096")
+            (16..=8192).contains(&max_log_size),
+            fail("invalid_input", "max_log_size must be between 16 and 8192")
         );
+    }
+    if let Some(hooks) = &patch.disabled_hooks {
+        for hook in hooks {
+            ensure!(
+                !hook.class_name.trim().is_empty() && !hook.method_name.trim().is_empty(),
+                fail(
+                    "invalid_input",
+                    "disabled hook needs class and method names"
+                )
+            );
+        }
+    }
+    if let Some(packages) = &patch.ignored_packages_for_presets {
+        validate_packages(packages)?;
     }
     mutate(sysroot, module_installed, |value| {
         let object = value
@@ -531,6 +487,49 @@ pub fn settings_set(
         );
         if let Some(max_log_size) = patch.max_log_size {
             object.insert("maxLogSize".to_string(), Value::from(max_log_size));
+        }
+        if let Some(default_config) = &patch.default_config {
+            match default_config {
+                None => {
+                    object.insert("defaultConfig".to_string(), Value::Null);
+                }
+                Some(app_patch) => {
+                    let mut merged = object
+                        .remove("defaultConfig")
+                        .filter(Value::is_object)
+                        .unwrap_or_else(default_app_object);
+                    apply_patch(&mut merged, app_patch)?;
+                    object.insert("defaultConfig".to_string(), merged);
+                }
+            }
+        }
+        if let Some(hooks) = &patch.disabled_hooks {
+            object.insert(
+                "disabledHooks".to_string(),
+                Value::Array(
+                    hooks
+                        .iter()
+                        .map(|hook| {
+                            serde_json::json!({
+                                "className": hook.class_name,
+                                "methodName": hook.method_name,
+                                "argumentCount": hook.argument_count,
+                            })
+                        })
+                        .collect(),
+                ),
+            );
+        }
+        if let Some(packages) = &patch.ignored_packages_for_presets {
+            object.insert(
+                "ignoredPackagesForPresets".to_string(),
+                Value::Array(
+                    packages
+                        .iter()
+                        .map(|pkg| Value::String(pkg.clone()))
+                        .collect(),
+                ),
+            );
         }
         Ok(())
     })
@@ -566,3 +565,11 @@ pub fn counts(value: &Value) -> (usize, usize, usize) {
     };
     (len("scope"), len("templates"), len("settingsTemplates"))
 }
+
+pub use crate::{
+    templates::{
+        clean_remnants, locate_all, prune_value, reset_config, scope_bulk_set,
+        settings_template_delete, settings_template_save, template_save,
+    },
+    view::view,
+};

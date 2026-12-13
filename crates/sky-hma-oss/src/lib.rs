@@ -1,10 +1,16 @@
 //! HMA-OSS management: read and edit the bundled HMA-OSS module's JSON
 //! configuration (`hide_my_applist_*/config.json`), which its service
 //! reloads live on every write. The manager app is not required.
+mod backup;
 mod cli;
 mod config;
+mod diagnostics;
+mod hooks_catalog;
 mod model;
+mod presets;
 mod service;
+mod templates;
+mod view;
 
 pub use cli::{Command, FEATURE};
 use thiserror::Error;

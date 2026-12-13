@@ -41,7 +41,11 @@ fn fixture(config: Value) -> Fixture {
         r#"{"workMode":1,"managerUid":10234}"#,
     )
     .unwrap();
-    fs::write(data.join("log/runtime.log"), "one\ntwo\nthree\n").unwrap();
+    fs::write(
+        data.join("log/runtime.log"),
+        "[DEBUG] <01-01 00:00:01> (Tag) one\n[ INFO] <01-01 00:00:02> (Tag) two\ncontinued\n[ERROR] <01-01 00:00:03> (Tag) three\n",
+    )
+    .unwrap();
     let paths = AppPaths::for_root(&root, &temp.path().join("data"));
     Fixture {
         ctx: Context {
@@ -250,9 +254,13 @@ fn module_toggle_flips_disable_flag() -> Result<()> {
 #[test]
 fn logs_tail_and_backup_restore() -> Result<()> {
     let fixture = fixture(sample_config());
-    let logs = service::logs(&fixture.ctx, 2)?;
-    assert_eq!(logs.lines, ["two", "three"]);
-    assert_eq!(logs.total_lines, 3);
+    let logs = service::logs(&fixture.ctx, 2, 0, false)?;
+    assert_eq!(logs.total_entries, 3);
+    assert_eq!(logs.entries[0].message, "two\ncontinued");
+    assert_eq!(logs.entries[1].level, "ERROR");
+    let errors = service::logs(&fixture.ctx, 10, 3, true)?;
+    assert_eq!(errors.entries.len(), 1);
+    assert_eq!(errors.entries[0].message, "three");
 
     service::scope_remove(&fixture.ctx, "com.example.app")?;
     let view = service::restore_backup(&fixture.ctx)?;
@@ -287,12 +295,177 @@ fn view_reads_settings_templates_and_defaults() {
                 ]
             }
         },
-        "disabledHooks": [{ "className": "x", "argumentCount": 1 }]
+        "disabledHooks": [{ "className": "x", "methodName": "y", "argumentCount": 1 }]
     });
     let fixture = fixture(value.clone());
     let view = service::config_data(&fixture.ctx).unwrap();
     assert_eq!(view.settings_templates["dev-options"].len(), 2);
     assert_eq!(view.settings_templates["dev-options"][1].database, "global");
-    assert_eq!(view.disabled_hooks, 1);
+    assert_eq!(view.disabled_hooks.len(), 1);
+    assert_eq!(view.disabled_hooks[0].class_name, "x");
     assert!(view.force_mount_data);
+}
+
+#[test]
+fn template_save_renames_and_syncs_applied_apps() -> Result<()> {
+    let fixture = fixture(sample_config());
+    let view = service::template_save(
+        &fixture.ctx,
+        crate::model::TemplateSaveRequest {
+            old_name: Some("root-apps".into()),
+            name: "superuser".into(),
+            is_whitelist: false,
+            app_list: vec!["com.topjohnwu.magisk".into(), "me.weishu.kernelsu".into()],
+            applied_packages: vec!["com.example.app".into()],
+        },
+    )?;
+    assert!(!view.templates.contains_key("root-apps"));
+    assert_eq!(view.templates["superuser"].app_list.len(), 2);
+    assert_eq!(view.scope["com.example.app"].apply_templates, ["superuser"]);
+    // Duplicate names on create are rejected.
+    assert!(
+        service::template_save(
+            &fixture.ctx,
+            crate::model::TemplateSaveRequest {
+                old_name: None,
+                name: "superuser".into(),
+                is_whitelist: false,
+                app_list: vec![],
+                applied_packages: vec![],
+            }
+        )
+        .is_err()
+    );
+    Ok(())
+}
+
+#[test]
+fn settings_template_save_and_bulk_set() -> Result<()> {
+    let fixture = fixture(sample_config());
+    let view = service::settings_template_save(
+        &fixture.ctx,
+        crate::model::SettingsTemplateSaveRequest {
+            old_name: None,
+            name: "no-dev".into(),
+            items: vec![crate::model::ReplacementItemInput {
+                name: "adb_enabled".into(),
+                value: Some("0".into()),
+                database: "global".into(),
+                connect_to_hook: false,
+            }],
+            applied_packages: vec!["com.example.app".into()],
+        },
+    )?;
+    assert_eq!(view.settings_templates["no-dev"][0].name, "adb_enabled");
+    assert_eq!(
+        view.scope["com.example.app"].apply_setting_templates,
+        ["no-dev"]
+    );
+
+    let bulk = service::scope_bulk_set(
+        &fixture.ctx,
+        &["com.example.a".into(), "com.example.b".into()],
+        Some(crate::model::AppConfigPatch {
+            use_whitelist: Some(true),
+            extra_app_list: Some(vec!["com.hidden".into()]),
+            ..Default::default()
+        }),
+    )?;
+    assert!(bulk.scope["com.example.a"].use_whitelist);
+    assert_eq!(bulk.scope["com.example.b"].extra_app_list, ["com.hidden"]);
+    // Bulk config fills omitted fields with Kotlin defaults.
+    assert!(bulk.scope["com.example.a"].exclude_system_apps);
+    let cleared = service::scope_bulk_set(&fixture.ctx, &["com.example.a".into()], None)?;
+    assert!(!cleared.scope.contains_key("com.example.a"));
+    Ok(())
+}
+
+#[test]
+fn settings_default_config_hooks_and_ignored() -> Result<()> {
+    let fixture = fixture(sample_config());
+    let view = service::settings_set(
+        &fixture.ctx,
+        crate::model::SettingsPatch {
+            default_config: Some(Some(crate::model::AppConfigPatch {
+                use_whitelist: Some(true),
+                ..Default::default()
+            })),
+            disabled_hooks: Some(vec![crate::model::HookItem {
+                class_name: "com.example.Service".into(),
+                method_name: "check".into(),
+                argument_count: 2,
+            }]),
+            ignored_packages_for_presets: Some(vec!["com.ignored.app".into()]),
+            ..Default::default()
+        },
+    )?;
+    assert!(view.default_config.as_ref().unwrap().use_whitelist);
+    assert_eq!(view.disabled_hooks.len(), 1);
+    assert_eq!(view.ignored_packages_for_presets, ["com.ignored.app"]);
+    let cleared = service::settings_set(
+        &fixture.ctx,
+        crate::model::SettingsPatch {
+            default_config: Some(None),
+            ..Default::default()
+        },
+    )?;
+    assert!(cleared.default_config.is_none());
+    Ok(())
+}
+
+#[test]
+fn backup_export_filters_and_import_merges() -> Result<()> {
+    let fixture = fixture(sample_config());
+    let exported = service::backup_export(
+        &fixture.ctx,
+        crate::model::BackupExportRequest {
+            include_settings: false,
+            trim: false,
+            apps: Some(vec!["com.example.app".into()]),
+            templates: None,
+            settings_templates: None,
+        },
+    )?;
+    let parsed: Value = serde_json::from_str(&exported)?;
+    assert_eq!(parsed["configVersion"], -100);
+    assert!(parsed.get("detailLog").is_none());
+    assert!(parsed["scope"].get("com.example.app").is_some());
+
+    // Append mode keeps current-only scope entries.
+    let imported = service::config_import(
+        &fixture.ctx,
+        crate::model::ConfigImportRequest {
+            content: exported,
+            include_settings: false,
+            overwrite_apps: false,
+            overwrite_templates: true,
+            overwrite_settings_templates: true,
+            trim: false,
+            apps: None,
+            templates: None,
+            settings_templates: None,
+        },
+    )?;
+    assert!(imported.scope.contains_key("com.example.app"));
+    assert_eq!(imported.config_version, Some(95));
+
+    // Damaged imports are rejected without touching the file.
+    assert!(
+        service::config_import(
+            &fixture.ctx,
+            crate::model::ConfigImportRequest {
+                content: "{broken".into(),
+                include_settings: true,
+                overwrite_apps: true,
+                overwrite_templates: true,
+                overwrite_settings_templates: true,
+                trim: false,
+                apps: None,
+                templates: None,
+                settings_templates: None,
+            }
+        )
+        .is_err()
+    );
+    Ok(())
 }
