@@ -1,7 +1,7 @@
 id=sky-integrity-suite
 name=Sky Integrity Suite
-version=0.2.2-Stable
-versionCode=155
+version=1.0.0
+versionCode=200
 author=AltafYafai & Eltavine & KOW & MhmRdd & JingMatrix & frknkrc44 & Dr-TSNG
 description=Android integrity & memory suite: Tricky Store / TEESimulator, Play Integrity, ZRAM & Swap, HMA-OSS, and ZygiskNext in one WebUI.
 updateJson=https://raw.githubusercontent.com/AltafYafai/Sky-Integrity-Suite/main/update.json
