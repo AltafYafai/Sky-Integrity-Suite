@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.4 - 2026-12-13
+
 ### Changed
 
 - Play Integrity engine, TrickyStore management, and their WebUI pages
