@@ -165,8 +165,9 @@ class NoticePreservationTest(unittest.TestCase):
             for name in ["LICENSE.md", "CREDITS.md"]:
                 copy("components/hma-oss/" + name, "licenses/hma-oss/" + name)
             copy("components/zygisk-next/README.md", "licenses/zygisk-next/README.md")
+            copy("components/zygisk-detach/LICENSE", "licenses/zygisk-detach/LICENSE")
             package.validate_component_notices(module=module)
-            for relative in ["LICENSE", "licenses/play-integrity/NOTICE", "licenses/play-integrity/zygisk-ISC.txt", "licenses/language-spoof/NOTICE", "licenses/language-spoof/LICENSE", "licenses/teesimulator/NOTICE", "licenses/hma-oss/LICENSE.md", "licenses/zygisk-next/README.md"]:
+            for relative in ["LICENSE", "licenses/play-integrity/NOTICE", "licenses/play-integrity/zygisk-ISC.txt", "licenses/language-spoof/NOTICE", "licenses/language-spoof/LICENSE", "licenses/teesimulator/NOTICE", "licenses/hma-oss/LICENSE.md", "licenses/zygisk-next/README.md", "licenses/zygisk-detach/LICENSE"]:
                 path = module / relative
                 original = path.read_bytes()
                 for changed in [b"", b"truncated notice"]:
