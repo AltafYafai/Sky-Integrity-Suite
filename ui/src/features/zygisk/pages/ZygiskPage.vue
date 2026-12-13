@@ -101,6 +101,7 @@ function toggleClick(module: BundledModule) {
 <template>
   <div class="flex flex-col gap-6">
     <p class="text-muted-foreground text-sm leading-6">{{ t("providerHelp") }}</p>
+    <p class="text-muted-foreground text-sm leading-6">{{ t("bundledHelp") }}</p>
     <QueryState
       :loading="bundled.isPending.value"
       :error="bundled.error.value"

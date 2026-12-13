@@ -16,6 +16,7 @@
   "zygiskNextActive": "ZygiskNext active",
   "zygiskModules": "Modules with Zygisk payloads",
   "providerHelp": "When ZygiskNext is installed and enabled it provides the Zygisk API. Otherwise modules use the root manager's built-in Zygisk, if it has one.",
+  "bundledHelp": "ZygiskNext, HMA-OSS and zygisk-detach are companion modules: Zygisk loads each payload from its own module directory, so they also appear in your root manager's module list. That list entry is only the payload — manage everything (rules, templates, detach lists) from this WebUI; no separate apps are installed.",
   "installed": "Installed",
   "enabled": "Enabled",
   "version": "Version",

@@ -7,9 +7,7 @@ use std::{fs, process::Command};
 
 pub const UPSTREAM: &str = "23ec56c2440c4fd1a5e893a23ef7861d6366a828";
 pub fn options(engine: &Engine) -> Result<Value> {
-    // Enabled by default; an explicit saved `false` (or the emergency
-    // stop gate in `power::disabled`) still turns the engine off.
-    let mut result = json!({"enabled":true,"mode":"full","skipdelprop":false,"skippersistprop":false,"skipmatchdevice":false});
+    let mut result = json!({"enabled":false,"mode":"full","skipdelprop":false,"skippersistprop":false,"skipmatchdevice":false});
     let stored = files::json_file(&engine.data.join("options.json"))?;
     if !stored.is_object() {
         bail!("options.json must be an object");
@@ -551,14 +549,13 @@ mod tests {
             module: root.path().join("module"),
             sysroot: root.path().join("sys"),
         };
-        // Enabled by default: applying a configuration activates the engine.
-        assert_eq!(options(&e).unwrap()["enabled"], true);
+        assert_eq!(options(&e).unwrap()["enabled"], false);
         let mut input = json!({"content":"MODEL=A\nCUSTOM=x","format":"prop"});
         let p = config::preview(&e, &input).unwrap();
         input["revision"] = p["revision"].clone();
         let applied = apply(&e, &input).unwrap();
         assert_eq!(config::current(&e).unwrap()["entries"]["MODEL"], "A");
-        assert!(active(&e).unwrap());
+        assert!(!active(&e).unwrap());
         assert!(apply(&e, &input).is_err());
         restore(&e, &json!({"backup":applied["backup"]})).unwrap();
         assert_eq!(config::current(&e).unwrap()["entries"], json!({}));

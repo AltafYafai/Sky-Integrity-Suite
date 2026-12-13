@@ -22,15 +22,10 @@ pub fn disabled(engine: &Engine) -> bool {
     if gated(engine) {
         return true;
     }
-    // Enabled by default: only an explicit `false` (or a malformed
-    // value/file) disables the engine. The emergency-stop gate above
-    // still wins, so a deliberate stop is never overridden.
+    // Manual enable only: the engine stays off until the user
+    // explicitly enables it. The emergency-stop gate above also wins.
     match files::json_file(&engine.data.join("options.json")) {
-        Ok(value) if value.is_object() => match value.get("enabled") {
-            None => false,
-            Some(serde_json::Value::Bool(enabled)) => !enabled,
-            Some(_) => true,
-        },
+        Ok(value) if value.is_object() => value.get("enabled").is_none_or(|v| v != true),
         _ => true,
     }
 }
@@ -39,25 +34,18 @@ pub fn disabled(engine: &Engine) -> bool {
 mod tests {
     use super::*;
     #[test]
-    fn enabled_by_default_unless_explicitly_disabled() {
+    fn only_explicit_true_enables_the_engine() {
         let root = tempfile::tempdir().unwrap();
         let engine = Engine {
             data: root.path().into(),
             module: root.path().into(),
             sysroot: root.path().into(),
         };
-        // No options file at all: enabled by default.
-        assert!(!disabled(&engine));
+        assert!(disabled(&engine));
         for options in [
             "",
             "{}",
             r#"{"mode":"scripts-only"}"#,
-            r#"{"enabled":true}"#,
-        ] {
-            files::atomic(&engine.data.join("options.json"), options.as_bytes()).unwrap();
-            assert!(!disabled(&engine), "{options}");
-        }
-        for options in [
             r#"{"enabled":false}"#,
             r#"{"enabled":null}"#,
             r#"{"enabled":"true"}"#,
@@ -68,6 +56,8 @@ mod tests {
             files::atomic(&engine.data.join("options.json"), options.as_bytes()).unwrap();
             assert!(disabled(&engine), "{options}");
         }
+        files::atomic(&engine.data.join("options.json"), br#"{"enabled":true}"#).unwrap();
+        assert!(!disabled(&engine));
     }
     #[test]
     fn empty_tokens_cannot_acknowledge_shutdown() {

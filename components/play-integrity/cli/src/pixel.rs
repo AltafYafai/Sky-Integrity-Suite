@@ -232,13 +232,14 @@ pub fn provenance(value: &Value, entries: &config::Entries) -> Result<Value> {
     )
 }
 
-/// Boot-time refresh, run once per boot after the `late` stage:
-/// keep a saved fingerprint configuration as-is, otherwise fetch the
-/// latest Pixel build, apply it through the same transactional path
-/// as a manual apply, then restart the Play Integrity processes so
-/// they pick the configuration up without a reboot. A deliberate
-/// engine stop (explicit `enabled:false` or the stop gate) and
-/// conflicting modules always win and skip the refresh.
+/// Manual fingerprint refresh (never run automatically at boot:
+/// replacing a working STRONG setup with a freshly fetched
+/// fingerprint can break its verdict): keep a saved fingerprint
+/// configuration as-is, otherwise fetch the latest Pixel build,
+/// apply it through the same transactional path as a manual apply,
+/// then restart the Play Integrity processes. A deliberate engine
+/// stop (explicit `enabled:false` or the stop gate) and conflicting
+/// modules always win and skip the refresh.
 pub async fn boot_refresh(engine: &Engine) -> Result<Value> {
     if crate::power::disabled(engine) {
         return Ok(json!({"skipped":true,"reason":"engine-disabled"}));
@@ -248,13 +249,6 @@ pub async fn boot_refresh(engine: &Engine) -> Result<Value> {
         return Ok(json!({"skipped":true,"reason":"conflicting-module","conflicts":conflict}));
     }
     let opts = crate::operations::options(engine)?;
-    // Persist the default-on intent once, so every later stage reads
-    // the same state instead of re-deriving it from a missing file.
-    if files::json_file(&engine.data.join("options.json"))
-        .is_ok_and(|value| value.is_object() && value.get("enabled").is_none())
-    {
-        crate::operations::save_options(engine, &json!({"enabled":true}))?;
-    }
     if crate::operations::configured(engine)? {
         let restarted = crate::operations::restart(engine)?;
         return Ok(

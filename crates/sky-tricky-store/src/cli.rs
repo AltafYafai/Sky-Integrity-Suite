@@ -87,9 +87,10 @@ pub enum KeyboxCommand {
     /// Download a keybox from a URL and install it.
     Fetch(FetchArgs),
     /// Fetch and install a keybox from the first configured provider.
-    /// Runs unattended at every boot; failures leave the installed
-    /// keybox untouched because installation only happens after a
-    /// successful fetch and validation.
+    /// Manual only (never run at boot: replacing a working keybox
+    /// automatically can break STRONG attestation); failures leave
+    /// the installed keybox untouched because installation only
+    /// happens after a successful fetch and validation.
     AutoFetch,
     /// Manage custom keybox providers.
     Providers {

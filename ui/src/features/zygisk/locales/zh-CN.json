@@ -16,6 +16,7 @@
   "zygiskNextActive": "ZygiskNext 已启用",
   "zygiskModules": "含 Zygisk 组件的模块",
   "providerHelp": "ZygiskNext 安装并启用时由它提供 Zygisk API；否则模块使用 Root 管理器内置的 Zygisk（如有）。",
+  "bundledHelp": "ZygiskNext、HMA-OSS 与 zygisk-detach 是配套模块：Zygisk 会从各自的模块目录加载载荷，因此它们也会出现在 Root 管理器的模块列表中。那只是载荷入口——所有管理（规则、模板、分离列表）都在本 WebUI 完成，不会安装额外应用。",
   "installed": "已安装",
   "enabled": "已启用",
   "version": "版本",

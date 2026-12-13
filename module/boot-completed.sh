@@ -19,12 +19,9 @@ fi
 
 "$SKYCTL" tricky-store entry apply >/dev/null 2>&1 || true
 "$SKYCTL" tricky-store auto-apply >/dev/null 2>&1 || true
-# Refresh the keybox from the first configured provider and the Pixel
-# fingerprint (applying the saved configuration) at every boot. Both
-# keep the currently installed state when the network or repo fails,
-# and neither may delay the rest of boot, so they run in background.
-( "$SKYCTL" tricky-store keybox auto-fetch >/dev/null 2>&1 ) &
-( "$SKYCTL" play-integrity boot-refresh >/dev/null 2>&1 ) &
+# Keybox and fingerprint refreshes are manual only: fetching a fresh
+# keybox or Pixel fingerprint at boot can replace a working STRONG
+# setup, so nothing is fetched or applied here automatically.
 "$SKYCTL" describe >/dev/null 2>&1 || true
 
 if [ -f "$MODPATH/boot-system.sh" ]; then
