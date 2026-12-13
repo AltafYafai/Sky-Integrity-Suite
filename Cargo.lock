@@ -1736,7 +1736,7 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "sky-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1746,7 +1746,7 @@ dependencies = [
 
 [[package]]
 name = "sky-hma-oss"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1761,7 +1761,7 @@ dependencies = [
 
 [[package]]
 name = "sky-platform"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "reqwest",
@@ -1774,7 +1774,7 @@ dependencies = [
 
 [[package]]
 name = "sky-play-integrity"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1786,7 +1786,7 @@ dependencies = [
 
 [[package]]
 name = "sky-system"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1802,7 +1802,7 @@ dependencies = [
 
 [[package]]
 name = "sky-tricky-store"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "base64ct",
@@ -1828,7 +1828,7 @@ dependencies = [
 
 [[package]]
 name = "sky-zram"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1845,7 +1845,7 @@ dependencies = [
 
 [[package]]
 name = "skyd"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "clap",
