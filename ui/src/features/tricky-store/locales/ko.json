@@ -73,7 +73,10 @@
     "levelUnknown": "알 수 없음",
     "validity": "유효성",
     "valid": "유효함",
-    "invalid": "유효하지 않음"
+    "invalid": "유효하지 않음",
+    "rootKind": "체인 루트",
+    "rootHardware": "하드웨어 인증 루트",
+    "rootSoftware": "소프트웨어 인증 루트"
   },
   "policy": {
     "none": "활성화된 모듈에는 기본 정책이 없습니다.",

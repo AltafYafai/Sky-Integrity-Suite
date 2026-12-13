@@ -73,7 +73,10 @@
     "levelUnknown": "Sconosciuto",
     "validity": "Validità",
     "valid": "Valido",
-    "invalid": "Non valido"
+    "invalid": "Non valido",
+    "rootKind": "Radice della catena",
+    "rootHardware": "Radice di attestazione hardware",
+    "rootSoftware": "Radice di attestazione software"
   },
   "policy": {
     "none": "Il modulo attivo non ha una politica predefinita.",

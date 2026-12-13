@@ -50,12 +50,12 @@ pub fn status(sysroot: &Sysroot, device_path: &str) -> KeyboxStatus {
     let exists = metadata.as_ref().is_some_and(fs::Metadata::is_file);
     // Classify the installed keybox for the certification display;
     // an unreadable or malformed file reports unknown/invalid.
-    let (level, valid) = match fs::read_to_string(&host_path) {
+    let (level, root_kind, valid) = match fs::read_to_string(&host_path) {
         Ok(text) => match validate::validate(&text) {
-            Ok(summary) => (summary.level, true),
-            Err(_) => ("unknown".to_string(), false),
+            Ok(summary) => (summary.level, summary.root_kind, true),
+            Err(_) => ("unknown".to_string(), "unknown".to_string(), false),
         },
-        Err(_) => ("unknown".to_string(), false),
+        Err(_) => ("unknown".to_string(), "unknown".to_string(), false),
     };
     KeyboxStatus {
         path: device_path.to_owned(),
@@ -63,6 +63,7 @@ pub fn status(sysroot: &Sysroot, device_path: &str) -> KeyboxStatus {
         size: metadata.as_ref().map_or(0, fs::Metadata::len),
         modified_unix: metadata.as_ref().map_or(0, modified_unix),
         level,
+        root_kind,
         valid,
     }
 }
@@ -203,6 +204,7 @@ mod tests {
             chain_lengths,
             counts_declared_correctly: true,
             level: "unknown".to_string(),
+            root_kind: "unknown".to_string(),
         }
     }
 

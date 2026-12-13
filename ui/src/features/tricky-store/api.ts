@@ -59,6 +59,7 @@ const statusSchema = z.object({
       size: z.number(),
       modified_unix: z.number(),
       level: z.string().catch("unknown"),
+      root_kind: z.string().catch("unknown"),
       valid: z.boolean().catch(false),
     })
     .nullable(),
@@ -109,6 +110,7 @@ const installSchema = z.object({
     has_rsa: z.boolean(),
     chain_lengths: z.array(z.number()),
     level: z.string().catch("unknown"),
+    root_kind: z.string().catch("unknown"),
   }),
 })
 export type KeyboxInstall = z.infer<typeof installSchema>

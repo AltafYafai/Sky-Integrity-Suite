@@ -73,7 +73,10 @@
     "levelUnknown": "未知",
     "validity": "有效性",
     "valid": "有效",
-    "invalid": "無效"
+    "invalid": "無效",
+    "rootKind": "憑證鏈根",
+    "rootHardware": "硬體證明根",
+    "rootSoftware": "軟體證明根"
   },
   "policy": {
     "none": "目前使用的模組沒有預設策略。",

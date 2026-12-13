@@ -73,7 +73,10 @@
     "levelUnknown": "Inconnu",
     "validity": "Validité",
     "valid": "Valide",
-    "invalid": "Invalide"
+    "invalid": "Invalide",
+    "rootKind": "Racine de la chaîne",
+    "rootHardware": "Racine d'attestation matérielle",
+    "rootSoftware": "Racine d'attestation logicielle"
   },
   "policy": {
     "none": "Le module actif n’a pas de règles par défaut.",

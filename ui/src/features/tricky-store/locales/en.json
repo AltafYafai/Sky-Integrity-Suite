@@ -73,7 +73,10 @@
     "levelUnknown": "Unknown",
     "validity": "Validity",
     "valid": "Valid",
-    "invalid": "Invalid"
+    "invalid": "Invalid",
+    "rootKind": "Chain root",
+    "rootHardware": "Hardware attestation root",
+    "rootSoftware": "Software attestation root"
   },
   "policy": {
     "none": "The active module has no default policy.",

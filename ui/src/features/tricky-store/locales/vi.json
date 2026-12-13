@@ -73,7 +73,10 @@
     "levelUnknown": "Không rõ",
     "validity": "Hiệu lực",
     "valid": "Hiệu lực",
-    "invalid": "Không hiệu lực"
+    "invalid": "Không hiệu lực",
+    "rootKind": "Gốc chuỗi",
+    "rootHardware": "Gốc chứng thực phần cứng",
+    "rootSoftware": "Gốc chứng thực phần mềm"
   },
   "policy": {
     "none": "Module đang hoạt động không có chính sách mặc định.",

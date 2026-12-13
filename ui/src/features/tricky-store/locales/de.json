@@ -73,7 +73,10 @@
     "levelUnknown": "Unbekannt",
     "validity": "Gültigkeit",
     "valid": "Gültig",
-    "invalid": "Ungültig"
+    "invalid": "Ungültig",
+    "rootKind": "Kettenwurzel",
+    "rootHardware": "Hardware-Attestierungsstamm",
+    "rootSoftware": "Software-Attestierungsstamm"
   },
   "policy": {
     "none": "Das aktive Modul hat keine Standardrichtlinie.",

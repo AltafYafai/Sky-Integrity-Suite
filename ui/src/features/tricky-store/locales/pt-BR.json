@@ -73,7 +73,10 @@
     "levelUnknown": "Desconhecido",
     "validity": "Validade",
     "valid": "Válido",
-    "invalid": "Inválido"
+    "invalid": "Inválido",
+    "rootKind": "Raiz da cadeia",
+    "rootHardware": "Raiz de atestado de hardware",
+    "rootSoftware": "Raiz de atestado de software"
   },
   "policy": {
     "none": "O módulo ativo não tem política padrão.",

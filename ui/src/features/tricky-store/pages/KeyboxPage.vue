@@ -21,6 +21,12 @@ const levelKeys = {
   unknown: "keybox.levelUnknown",
 } as const
 
+const rootKeys = {
+  hardware: "keybox.rootHardware",
+  software: "keybox.rootSoftware",
+  unknown: "keybox.levelUnknown",
+} as const
+
 const rows = computed(() => {
   const keybox = status.data.value?.keybox
   if (!keybox?.exists) return []
@@ -31,6 +37,10 @@ const rows = computed(() => {
     {
       label: t("keybox.level"),
       value: t(levelKeys[keybox.level as keyof typeof levelKeys] ?? "keybox.levelUnknown"),
+    },
+    {
+      label: t("keybox.rootKind"),
+      value: t(rootKeys[keybox.root_kind as keyof typeof rootKeys] ?? "keybox.levelUnknown"),
     },
     {
       label: t("keybox.validity"),

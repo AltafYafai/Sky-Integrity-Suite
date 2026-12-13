@@ -22,6 +22,11 @@ pub struct KeyboxSummary {
     /// `strongbox`, `tee`, `software`, or `unknown` when the leaf
     /// carries no parseable attestation extension.
     pub level: String,
+    /// Chain root kind from the root certificate subject: `hardware`
+    /// for the Google hardware attestation root (required for STRONG
+    /// integrity), `software` for software/self-signed roots, else
+    /// `unknown`.
+    pub root_kind: String,
 }
 
 const ATTESTATION_OID: &str = "1.3.6.1.4.1.11129.2.1.17";
@@ -74,9 +79,32 @@ fn security_levels(der: &[u8]) -> Vec<u8> {
     levels
 }
 
+/// Keybox XML indents PEM bodies; the DER PEM decoder wants flush-left lines.
+fn dedent_pem(pem: &str) -> String {
+    pem.lines().map(str::trim).collect::<Vec<_>>().join("\n")
+}
+
+fn root_kind(pems: &[String]) -> String {
+    use x509_cert::{Certificate, der::DecodePem};
+    let Some(pem) = pems.last() else {
+        return "unknown".to_string();
+    };
+    let Ok(cert) = Certificate::from_pem(&dedent_pem(pem)) else {
+        return "unknown".to_string();
+    };
+    let subject = cert.tbs_certificate().subject().to_string();
+    if subject.contains("Hardware Attestation Root") {
+        "hardware".to_string()
+    } else if subject.contains("Software Attestation Root") {
+        "software".to_string()
+    } else {
+        "unknown".to_string()
+    }
+}
+
 fn attestation_level(pem: &str) -> String {
     use x509_cert::{Certificate, der::DecodePem};
-    let Ok(cert) = Certificate::from_pem(pem) else {
+    let Ok(cert) = Certificate::from_pem(&dedent_pem(pem)) else {
         return "unknown".to_string();
     };
     let Some(extensions) = cert.tbs_certificate().extensions() else {
@@ -142,10 +170,10 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
     let mut root_closed = false;
     let mut key_has_private = false;
     let mut key_certificates = 0usize;
-    // (is_ec, first certificate PEM) per Key, for level classification.
-    let mut keys: Vec<(bool, Option<String>)> = Vec::new();
+    // (is_ec, certificate PEMs in chain order) per Key, for level and root classification.
+    let mut keys: Vec<(bool, Vec<String>)> = Vec::new();
     let mut key_is_ec = false;
-    let mut key_first_cert: Option<String> = None;
+    let mut key_certs: Vec<String> = Vec::new();
     let mut cert_text = String::new();
     let mut declared: Option<usize> = None;
 
@@ -172,7 +200,7 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
                     "Key" => {
                         key_has_private = false;
                         key_certificates = 0;
-                        key_first_cert = None;
+                        key_certs.clear();
                         let algorithm = tag
                             .try_get_attribute("algorithm")
                             .ok()
@@ -229,11 +257,11 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
                     }
                     "Key" => {
                         summary.chain_lengths.push(key_certificates);
-                        keys.push((key_is_ec, key_first_cert.take()));
+                        keys.push((key_is_ec, std::mem::take(&mut key_certs)));
                     }
                     "Certificate" => {
-                        if key_first_cert.is_none() && !cert_text.trim().is_empty() {
-                            key_first_cert = Some(cert_text.trim().to_string());
+                        if !cert_text.trim().is_empty() {
+                            key_certs.push(cert_text.trim().to_string());
                         }
                         cert_text.clear();
                     }
@@ -279,14 +307,16 @@ pub fn validate(xml: &str) -> Result<KeyboxSummary> {
 
     // Classify from the EC leaf when present (stock keyboxes carry
     // their attestation extension there), otherwise the first leaf.
-    let leaf = keys
+    let chain = keys
         .iter()
         .find(|(is_ec, _)| *is_ec)
-        .and_then(|(_, cert)| cert.clone())
-        .or_else(|| keys.first().and_then(|(_, cert)| cert.clone()));
+        .or_else(|| keys.first());
+    let leaf = chain.and_then(|(_, certs)| certs.first());
     summary.level = leaf
-        .as_deref()
-        .map(attestation_level)
+        .map(|pem| attestation_level(pem))
+        .unwrap_or_else(|| "unknown".to_string());
+    summary.root_kind = chain
+        .map(|(_, certs)| root_kind(certs))
         .unwrap_or_else(|| "unknown".to_string());
 
     Ok(summary)
@@ -325,6 +355,8 @@ mod tests {
         let summary = validate(include_str!("../../assets/aosp-keybox.xml")).unwrap();
         assert!(summary.has_ecdsa && summary.has_rsa);
         assert_eq!(summary.chain_lengths, vec![2, 2]);
+        // The AOSP software-attestation root must not read as hardware.
+        assert_eq!(summary.root_kind, "software");
     }
 
     #[test]

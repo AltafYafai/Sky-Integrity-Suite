@@ -73,7 +73,10 @@
     "levelUnknown": "Tidak diketahui",
     "validity": "Validitas",
     "valid": "Valid",
-    "invalid": "Tidak valid"
+    "invalid": "Tidak valid",
+    "rootKind": "Akar rantai",
+    "rootHardware": "Akar atestasi perangkat keras",
+    "rootSoftware": "Akar atestasi perangkat lunak"
   },
   "policy": {
     "none": "Modul yang aktif tidak memiliki kebijakan default.",

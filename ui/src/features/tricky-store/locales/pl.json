@@ -73,7 +73,10 @@
     "levelUnknown": "Nieznany",
     "validity": "Ważność",
     "valid": "Ważny",
-    "invalid": "Nieważny"
+    "invalid": "Nieważny",
+    "rootKind": "Korzeń łańcucha",
+    "rootHardware": "Sprzętowy korzeń atestacji",
+    "rootSoftware": "Programowy korzeń atestacji"
   },
   "policy": {
     "none": "Aktywny moduł nie ma domyślnej zasady.",

@@ -73,7 +73,10 @@
     "levelUnknown": "未知",
     "validity": "有效性",
     "valid": "有效",
-    "invalid": "无效"
+    "invalid": "无效",
+    "rootKind": "证书链根",
+    "rootHardware": "硬件证明根",
+    "rootSoftware": "软件证明根"
   },
   "policy": {
     "none": "当前模块没有默认策略。",

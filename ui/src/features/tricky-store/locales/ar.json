@@ -73,7 +73,10 @@
     "levelUnknown": "غير معروف",
     "validity": "الصحة",
     "valid": "صالح",
-    "invalid": "غير صالح"
+    "invalid": "غير صالح",
+    "rootKind": "جذر السلسلة",
+    "rootHardware": "جذر اعتماد العتاد",
+    "rootSoftware": "جذر اعتماد البرنامج"
   },
   "policy": {
     "none": "لا تتضمن الوحدة النشطة سياسة افتراضية.",
