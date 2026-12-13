@@ -15,9 +15,14 @@ use sky_core::{
 
 use crate::{
     error::TrickyError,
-    model::{Backend, KeyboxStatus},
+    model::{Backend, KeyboxStatus, TargetEntry, TargetMode},
     service::active_adapter,
 };
+
+/// Play services and the Play Store must be targets for a keybox to
+/// sign their attestations; fetching a keybox without them is the
+/// most common reason integrity still fails afterwards.
+const CORE_TARGETS: [&str; 2] = ["com.google.android.gms", "com.android.vending"];
 
 pub mod decode;
 pub mod generate;
@@ -76,6 +81,7 @@ pub fn install(ctx: &Context, content: &str, source: &str) -> Result<KeyboxInsta
     if !existed {
         set_mode(&host_path, 0o644);
     }
+    ensure_core_targets(adapter.as_ref(), &ctx.sysroot);
 
     Ok(KeyboxInstallData {
         backend: detection.backend,
@@ -85,6 +91,32 @@ pub fn install(ctx: &Context, content: &str, source: &str) -> Result<KeyboxInsta
         source: source.to_owned(),
         summary,
     })
+}
+
+/// Best-effort: make sure Play services and the Play Store are in the
+/// backend's target list so the new keybox actually signs their
+/// attestations. Failures never fail the keybox installation itself.
+fn ensure_core_targets(adapter: &dyn crate::adapters::ConfigAdapter, sysroot: &Sysroot) {
+    let Ok(mut config) = adapter.read(sysroot) else {
+        return;
+    };
+    let mut changed = false;
+    for package in CORE_TARGETS {
+        if !config
+            .targets
+            .iter()
+            .any(|target| target.package_name == package)
+        {
+            config.targets.push(TargetEntry {
+                package_name: package.to_string(),
+                mode: TargetMode::Auto,
+            });
+            changed = true;
+        }
+    }
+    if changed {
+        let _ = adapter.write(sysroot, &config);
+    }
 }
 
 /// What each daemon's own keybox loader accepts, so an unusable file never replaces a

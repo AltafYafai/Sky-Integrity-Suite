@@ -108,7 +108,12 @@ export function useIntegrity() {
       }
     }
     if (disposed || generation !== previewGeneration) return
-    patches.value = prepared
+    // A fingerprint whose security patch does not match the keystore
+    // backend fails device integrity, so preselect the suggested
+    // patch when there is exactly one candidate (apply still
+    // refuses multiple selections).
+    patches.value =
+      prepared.length === 1 ? prepared.map((item) => ({ ...item, selected: true })) : prepared
     preview.value = value
   }
   async function requestPreview(load: () => Promise<Preview>) {
@@ -143,6 +148,22 @@ export function useIntegrity() {
       )
       backup.value = applied.backup
       content.value = applied.config.content
+      // Pressing Apply is the manual activation step: turn the engine
+      // on (unless emergency-stopped) and restart the Play Integrity
+      // processes so the new fingerprint is actually used instead of
+      // the configuration GMS already loaded.
+      try {
+        const power = await integrityApi.power()
+        if (!power.enabled && !power.disabled_by_marker) {
+          await integrityApi.options({
+            enabled: true,
+            expected_stop_revision: power.stop_revision,
+          })
+        }
+        await integrityApi.restart()
+      } catch {
+        // Refresh below surfaces the resulting state.
+      }
       if (applied.restart_required)
         notifySuccess(t(patch ? "activation.reboot" : "activation.process"))
     } finally {
