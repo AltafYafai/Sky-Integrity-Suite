@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+## 1.0.2 - 2026-12-13
+
+### Play Integrity fixes
+
+- Make a manually fetched keybox and fingerprint actually take effect:
+  keybox installs now ensure Play services and the Play Store are in
+  the backend target list, the auto-target baseline adds the core
+  system apps on first run, applying a fingerprint enables the engine
+  and restarts the Play Integrity processes, and the suggested
+  security-patch policy is preselected so the patch level matches
+  the fingerprint.
+
+## 1.0.1 - 2026-12-13
+
+### Automation and updates
+
+- Make keybox/fingerprint refresh manual only: remove the every-boot
+  keybox auto-fetch and fingerprint boot-refresh (replacing a working
+  STRONG setup unattended broke its verdict) and restore
+  explicit-enable semantics for the Play Integrity engine (off until
+  enabled). Fetching stays manual via the provider buttons and the
+  power card's refresh button.
+
+## 1.0.0 - 2026-12-13
+
 ### Rebrand
 
 - Rename the module and its runtime from Duck ToolBox to Sky Integrity Suite. The
@@ -11,7 +36,14 @@
 
 ### Bundled components
 
-- Bundle HMA-OSS from the pinned upstream `oss-179` release archive.
+- Bundle HMA-OSS from the pinned upstream `oss-179` release archive, staged
+  without its manager app (the bounded ZIP is repacked at build time and
+  HMA-OSS is managed from the WebUI instead; manager apps installed by
+  earlier builds are left untouched).
+- Bundle zygisk-detach (pinned `v1.24.0`, SHA-256 verified at staging time)
+  alongside ZygiskNext/HMA-OSS: it installs at boot like the other bundled
+  modules, appears on the Zygisk page with enable/disable and reinstall,
+  and detaches apps from the Play Store once a Zygisk provider is active.
 
 ### HMA-OSS management
 
@@ -25,34 +57,27 @@
   restore with subset selection and merge modes, prune/reset/clean-env
   service actions, and legacy-module migration — editing the same
   `config.json` the manager app uses.
+- Fix restricted Zygote permissions being written as strings instead of
+  integers, which made the HMA service reject the whole config (hiding
+  stopped working for WebUI edits); existing string entries heal on the
+  next write, and the Apps list marks apps covered by the default config.
 
 ### Zygisk status
 
 - Add a Zygisk page reporting the active Zygisk provider and the bundled
-  ZygiskNext/HMA-OSS modules, with enable/disable and reinstall from the
-  bundled ZIPs.
-- Bundle zygisk-detach (pinned `v1.24.0`, SHA-256 verified at staging time)
-  alongside ZygiskNext/HMA-OSS: it installs at boot like the other bundled
-  modules, appears on the Zygisk page with enable/disable and reinstall,
-  and detaches apps from the Play Store once a Zygisk provider is active.
+  ZygiskNext/HMA-OSS/zygisk-detach modules, with enable/disable and
+  reinstall from the bundled ZIPs.
 
-### Bundled components
+### Keybox and Play Integrity
 
-- Stage HMA-OSS without its manager app; the bounded ZIP is repacked at
-  build time and HMA-OSS is managed from the WebUI instead. Manager apps
-  installed by earlier builds are left untouched.
-
-### Automation and updates
-
-- Fingerprint and keybox refreshes are manual only (the power card's
-  refresh button, the keybox providers' fetch buttons): nothing is
-  fetched or applied automatically at boot, because replacing a
-  working STRONG setup unattended can break its verdict. The Play
-  Integrity engine also stays off until explicitly enabled.
-- The Keybox page now reports the installed keybox's validity and
+- The Keybox page reports the installed keybox's validity and
   certification level (StrongBox/TEE/software) from its leaf
-  attestation extension.
-- OTA updates from GitHub: stable releases now stamp `update.json`
+  attestation extension, and keyboxes can be fetched manually from
+  the configured providers or the community repo.
+
+### Updates
+
+- OTA updates from GitHub: stable releases stamp `update.json`
   automatically, and Settings gained an Updates card that checks the
   stable/canary channels and installs through the root manager.
 
